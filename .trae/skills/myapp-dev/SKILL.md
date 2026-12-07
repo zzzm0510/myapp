@@ -65,9 +65,13 @@ d:\project\myapp\backend\.venv\Scripts\Activate.ps1
 # 登录数据库（密码见 backend/.env）
 mysql -u myapp -p myapp
 
-# 启动后端（FastAPI 搭好后）
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+# 启动后端（默认 127.0.0.1:8008，端口来自 backend/.env 的 HOST/PORT 或 config.py 默认值）
+python -m app.main
+# 或
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8008
 ```
+
+> 注意：本机 8000、8001 被另一个项目（Cable-layingRobot 的 umi dev 服务）占用，后端统一使用 8008。
 
 前端：用 HBuilderX 打开 `frontend/`，运行到微信开发者工具。首次需在 HBuilderX 设置中配置微信开发者工具安装路径，并在微信开发者工具「设置 → 安全设置」开启服务端口。
 
