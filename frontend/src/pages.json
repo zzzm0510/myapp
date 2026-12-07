@@ -3,7 +3,34 @@
     {
       "path": "pages/index/index",
       "style": {
-        "navigationBarTitleText": "首页"
+        "navigationBarTitleText": "我的宠物",
+        "enablePullDownRefresh": true,
+        "backgroundTextStyle": "dark",
+        "backgroundColor": "#FFF9F0"
+      }
+    },
+    {
+      "path": "pages/habits/index",
+      "style": {
+        "navigationBarTitleText": "习惯",
+        "navigationBarBackgroundColor": "#FFF9F0",
+        "backgroundColor": "#FFF9F0"
+      }
+    },
+    {
+      "path": "pages/archive/index",
+      "style": {
+        "navigationBarTitleText": "成长册",
+        "navigationBarBackgroundColor": "#FFF9F0",
+        "backgroundColor": "#FFF9F0"
+      }
+    },
+    {
+      "path": "pages/archive/detail",
+      "style": {
+        "navigationBarTitleText": "成长册详情",
+        "navigationBarBackgroundColor": "#FFF9F0",
+        "backgroundColor": "#FFF9F0"
       }
     },
     {
@@ -13,9 +40,33 @@
       }
     },
     {
+      "path": "pages/pet/index",
+      "style": {
+        "navigationBarTitleText": "宠物成长",
+        "navigationBarBackgroundColor": "#FFF9F0",
+        "backgroundColor": "#FFF9F0"
+      }
+    },
+    {
       "path": "pages/login/login",
       "style": {
-        "navigationBarTitleText": "登录"
+        "navigationBarTitleText": "登录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/onboarding/index",
+      "style": {
+        "navigationBarTitleText": "开始使用",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/family/index",
+      "style": {
+        "navigationBarTitleText": "家庭",
+        "navigationBarBackgroundColor": "#FFF9F0",
+        "backgroundColor": "#FFF9F0"
       }
     }
   ],
@@ -27,19 +78,27 @@
   },
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "myapp",
-    "navigationBarBackgroundColor": "#F8F8F8",
-    "backgroundColor": "#F6F7FB"
+    "navigationBarTitleText": "小芽龙",
+    "navigationBarBackgroundColor": "#FFF9F0",
+    "backgroundColor": "#FFF9F0"
   },
   "tabBar": {
-    "color": "#909399",
-    "selectedColor": "#1989FA",
+    "color": "#8C8275",
+    "selectedColor": "#2E9B60",
     "backgroundColor": "#FFFFFF",
-    "borderStyle": "black",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
         "text": "首页"
+      },
+      {
+        "pagePath": "pages/habits/index",
+        "text": "习惯"
+      },
+      {
+        "pagePath": "pages/archive/index",
+        "text": "成长册"
       },
       {
         "pagePath": "pages/mine/mine",

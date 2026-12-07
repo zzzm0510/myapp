@@ -7,9 +7,17 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.account import router as account_router
+from app.api.archives import router as archives_router
 from app.api.auth import router as auth_router
+from app.api.checkins import router as checkins_router
+from app.api.families import router as families_router
+from app.api.habits import router as habits_router
 from app.api.health import router as health_router
+from app.api.home import router as home_router
+from app.api.settings import router as settings_router
 from app.config import settings
+from app.errors import ApiError
 
 app = FastAPI(title=settings.app_name, debug=settings.debug, docs_url=None)
 
@@ -38,6 +46,21 @@ app.add_middleware(
 
 app.include_router(health_router, prefix="/api")
 app.include_router(auth_router, prefix="/api")
+app.include_router(families_router, prefix="/api")
+app.include_router(habits_router, prefix="/api")
+app.include_router(home_router, prefix="/api")
+app.include_router(checkins_router, prefix="/api")
+app.include_router(archives_router, prefix="/api")
+app.include_router(settings_router, prefix="/api")
+app.include_router(account_router, prefix="/api")
+
+
+@app.exception_handler(ApiError)
+async def api_error_handler(request: Request, exc: ApiError) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"code": exc.code, "message": exc.message, "data": None},
+    )
 
 
 @app.exception_handler(HTTPException)

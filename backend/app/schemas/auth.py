@@ -1,15 +1,8 @@
 from datetime import datetime
-from typing import Generic, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field
 
-T = TypeVar("T")
-
-
-class ApiResponse(BaseModel, Generic[T]):
-    code: int = 0
-    message: str = "ok"
-    data: T
+from app.schemas.common import ApiResponse
 
 
 class LoginRequest(BaseModel):
@@ -31,3 +24,13 @@ class UserOut(BaseModel):
 class LoginResult(BaseModel):
     token: str
     user: UserOut
+    family_id: int | None = None
+    need_onboarding: bool = False
+
+
+__all__ = [
+    "ApiResponse",
+    "LoginRequest",
+    "LoginResult",
+    "UserOut",
+]

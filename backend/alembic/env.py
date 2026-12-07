@@ -23,7 +23,9 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # 从 .env 读取数据库连接串，避免在 alembic.ini 中写死密码
-config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
+config.set_main_option(
+    "sqlalchemy.url", settings.resolved_database_url.replace("%", "%%")
+)
 
 target_metadata = Base.metadata
 

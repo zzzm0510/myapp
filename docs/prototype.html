@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>习惯养成小程序 · 交互稿 v1.0</title>
+<style>
+  :root {
+    --bg: #F3EEE6;
+    --cream: #FFF9F0;
+    --green: #3BB273;
+    --green-dark: #2E9B60;
+    --green-soft: #EAF9F0;
+    --orange: #FFA94D;
+    --yellow: #FFD166;
+    --text: #2F2A24;
+    --muted: #8C8275;
+    --line: #F1E7D9;
+    --danger: #E5533D;
+    --card: #FFFFFF;
+    --shadow: 0 8px 24px rgba(76, 60, 34, 0.08);
+    --radius: 20px;
+    --font: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  .topbar {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 32px 20px 0;
+  }
+
+  .topbar h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0.4px;
+  }
+
+  .topbar p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 420px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .pick {
+    border: 1px solid #DED2C2;
+    background: #fff;
+    color: #6B6155;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+
+  .pick.on {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+
+  .phone {
+    position: relative;
+    width: 375px;
+    height: 812px;
+    margin: 0 auto;
+    background: var(--cream);
+    border: 10px solid #221E19;
+    border-radius: 48px;
+    box-shadow: 0 24px 60px rgba(47, 42, 36, 0.24);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .statusbar {
+    height: 44px;
+    flex: none;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .statusbar .right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: #6B6155;
+  }
+
+  .signal {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 10px;
+  }
+
+  .signal i {
+    display: block;
+    width: 3px;
+    background: #6B6155;
+    border-radius: 1px;
+  }
+
+  .signal i:nth-child(1) { height: 4px; }
+  .signal i:nth-child(2) { height: 6px; }
+  .signal i:nth-child(3) { height: 8px; }
+  .signal i:nth-child(4) { height: 10px; }
+
+  .battery {
+    width: 20px;
+    height: 10px;
+    border: 1px solid #9A9186;
+    border-radius: 3px;
+    position: relative;
+  }
+
+  .battery::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 3px;
+    width: 2px;
+    height: 4px;
+    background: #9A9186;
+    border-radius: 1px;
+  }
+
+  .battery i {
+    display: block;
+    width: 70%;
+    height: 100%;
+    background: #6B6155;
+    border-radius: 2px;
+  }
+
+  .viewport {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+
+  .viewport::-webkit-scrollbar { display: none; }
+
+  .screen {
+    display: none;
+    min-height: 100%;
+    padding: 16px 16px 24px;
+    animation: fade 0.2s ease;
+  }
+
+  .screen.active { display: block; }
+
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tabbar {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 64px;
+    background: #fff;
+    border-top: 1px solid var(--line);
+  }
+
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .tab i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: transparent;
+    display: block;
+  }
+
+  .tab.on {
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+
+  .tab.on i { background: var(--green); }
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 86px;
+    transform: translate(-50%, 10px);
+    background: rgba(47, 42, 36, 0.94);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+    white-space: nowrap;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* 通用 */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+
+  .btn {
+    width: 100%;
+    border: 0;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.2s ease;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--green);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(59, 178, 115, 0.28);
+  }
+
+  .btn-ghost {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--line);
+  }
+
+  .btn-danger {
+    background: #FDECEA;
+    color: var(--danger);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 20px 0 10px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* 宠物 */
+  .pet {
+    --pet: #6FCF97;
+    --pet-dark: #4CAF7A;
+    --belly: #C9F2D8;
+    width: 200px;
+    height: 190px;
+    transform: scale(var(--pet-scale, 1));
+    transform-origin: 50% 100%;
+    transition: transform 0.35s ease;
+  }
+
+  .pet[data-color="green"] { --pet: #6FCF97; --pet-dark: #4CAF7A; --belly: #C9F2D8; }
+  .pet[data-color="orange"] { --pet: #FFB570; --pet-dark: #F0924A; --belly: #FFE0C2; }
+  .pet[data-color="blue"] { --pet: #7EC8FF; --pet-dark: #4EA3E8; --belly: #D6EEFF; }
+
+  .pet .body,
+  .pet .head,
+  .pet .tail,
+  .pet .foot,
+  .pet .arm { fill: var(--pet); }
+
+  .pet .belly { fill: var(--belly); }
+  .pet .spikes { fill: var(--pet-dark); }
+  .pet .cheek { fill: #FF9AA2; opacity: 0.75; }
+  .pet .eye { fill: #2F2A24; }
+  .pet .eyeShine { fill: #fff; }
+  .pet .smile { stroke: #2F2A24; stroke-width: 3; stroke-linecap: round; fill: none; }
+  .pet .shadow { fill: rgba(76, 60, 34, 0.1); }
+
+  .pet.bounce { animation: bounce 0.55s ease; }
+
+  @keyframes bounce {
+    0% { transform: scale(var(--pet-scale, 1)) translateY(0); }
+    35% { transform: scale(calc(var(--pet-scale, 1) * 1.06)) translateY(-10px); }
+    65% { transform: scale(var(--pet-scale, 1)) translateY(2px); }
+    100% { transform: scale(var(--pet-scale, 1)) translateY(0); }
+  }
+
+  /* 登录 */
+  .login {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: 24px;
+  }
+
+  .brand-badge {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto;
+    border-radius: 22px;
+    background: var(--green);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    font-weight: 700;
+    box-shadow: 0 10px 22px rgba(59, 178, 115, 0.3);
+  }
+
+  .login h2 {
+    margin: 18px 0 0;
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+
+  .login .sub {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .login-pet {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 230px;
+  }
+
+  .agree {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 8px 0 14px;
+  }
+
+  .checkbox {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin-top: 1px;
+    border: 1.5px solid #C9BFB1;
+    border-radius: 6px;
+    background: #fff;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .checkbox.on {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .checkbox.on::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 6px;
+    height: 10px;
+    border: 2px solid #fff;
+    border-top: 0;
+    border-left: 0;
+    transform: rotate(45deg);
+  }
+
+  .login-tip {
+    margin: 12px 0 0;
+    text-align: center;
+    font-size: 11px;
+    color: #B0A595;
+  }
+
+  /* 引导 */
+  .onb {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .onb-title {
+    margin: 6px 0 4px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 14px 0 22px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #E6DACA;
+    transition: width 0.2s ease;
+  }
+
+  .dot.on {
+    width: 22px;
+    border-radius: 999px;
+    background: var(--green);
+  }
+
+  .onb-step { display: none; }
+  .onb-step.on { display: block; }
+
+  .seg {
+    display: flex;
+    background: #F4EBDD;
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 16px;
+  }
+
+  .seg button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    padding: 9px;
+    border-radius: 9px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--font);
+    cursor: pointer;
+  }
+
+  .seg button.on {
+    background: #fff;
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(76, 60, 34, 0.08);
+  }
+
+  .field { margin-top: 14px; }
+
+  .field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .input {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14px;
+    color: var(--text);
+    font-family: var(--font);
+    outline: none;
+  }
+
+  .input:focus { border-color: var(--green); }
+
+  .onb-pet {
+    display: flex;
+    justify-content: center;
+    height: 180px;
+    align-items: flex-end;
+  }
+
+  .color-row {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 14px 0 6px;
+  }
+
+  .color-dot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .color-dot[data-color="green"] { background: #6FCF97; }
+  .color-dot[data-color="orange"] { background: #FFB570; }
+  .color-dot[data-color="blue"] { background: #7EC8FF; }
+
+  .color-dot.on {
+    border-color: #2F2A24;
+    box-shadow: 0 0 0 3px #fff inset;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+  }
+
+  .chip.on {
+    background: var(--green-soft);
+    border-color: #BFE9D2;
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+
+  .onb-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  /* 首页 */
+  .home-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #FFE2B8;
+    color: #A96A1F;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 15px;
+    flex: none;
+  }
+
+  .home-top .who {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .home-top .sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .family-link {
+    margin-left: auto;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+
+  .scene {
+    position: relative;
+    border-radius: 26px;
+    padding: 18px 18px 16px;
+    background: radial-gradient(circle at 50% 18%, #FFF0D2 0%, #FFF9F0 68%);
+    overflow: hidden;
+  }
+
+  .stage-chip {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    background: #2F2A24;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  .anniv-chip {
+    position: absolute;
+    right: 16px;
+    top: 14px;
+    background: #FFF3D6;
+    color: #A96A1F;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  .pet-wrap {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 206px;
+    padding-top: 18px;
+  }
+
+  .pet-name {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .pet-name small {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .growth {
+    margin-top: 14px;
+  }
+
+  .growth-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .growth-head strong { color: var(--text); font-size: 12px; }
+
+  .bar {
+    height: 10px;
+    background: #F1E7D9;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #3BB273, #7BDCA4);
+    border-radius: 999px;
+    transition: width 0.45s ease;
+  }
+
+  .progress-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .progress-line strong { color: var(--green-dark); }
+
+  .habit-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 13px 14px;
+    margin-top: 10px;
+    cursor: pointer;
+    font-family: var(--font);
+    text-align: left;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+  }
+
+  .habit-btn:active { transform: scale(0.99); }
+
+  .habit-btn.checked {
+    background: var(--green-soft);
+    border-color: #BFE9D2;
+  }
+
+  .habit-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    flex: none;
+  }
+
+  .habit-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .habit-text strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .habit-text small {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .habit-status {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+    flex: none;
+  }
+
+  .habit-btn.checked .habit-status {
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+
+  .alldone {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--green-soft);
+    border: 1px solid #BFE9D2;
+    color: var(--green-dark);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .alldone.show { display: block; animation: pop 0.3s ease; }
+
+  @keyframes pop {
+    from { transform: scale(0.96); opacity: 0.4; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .undo {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #2F2A24;
+    color: #fff;
+    font-size: 12px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .undo.show { display: flex; }
+
+  .undo button {
+    border: 0;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 26px 10px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  /* 习惯管理 */
+  .habit-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .habit-row:last-child { border-bottom: 0; }
+
+  .habit-row .name {
+    font-size: 14px;
+    font-weight: 600;
+    display: block;
+  }
+
+  .habit-row .desc {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .switch {
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    border: 0;
+    background: #E6DACA;
+    position: relative;
+    cursor: pointer;
+    flex: none;
+    transition: background 0.2s ease;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+    transition: left 0.2s ease;
+  }
+
+  .switch.on { background: var(--green); }
+  .switch.on::after { left: 21px; }
+
+  .sheet-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(47, 42, 36, 0.36);
+    display: none;
+    z-index: 40;
+  }
+
+  .sheet-mask.show { display: block; }
+
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    padding: 20px 18px 24px;
+    transform: translateY(100%);
+    transition: transform 0.25s ease;
+    z-index: 41;
+  }
+
+  .sheet.show { transform: translateY(0); }
+
+  .sheet h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+  }
+
+  /* 成长册 */
+  .current-card {
+    background: linear-gradient(135deg, #FFF3D6, #FFE9C2);
+    border-radius: 22px;
+    padding: 18px;
+  }
+
+  .current-card .label {
+    font-size: 11px;
+    color: #A96A1F;
+    font-weight: 600;
+  }
+
+  .current-card h3 {
+    margin: 6px 0 4px;
+    font-size: 18px;
+  }
+
+  .month-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 14px;
+    margin-top: 10px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+
+  .month-card:hover { border-color: #DDEEDF; }
+
+  .thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: #FFF1D6;
+    display: grid;
+    place-items: center;
+    flex: none;
+    overflow: hidden;
+  }
+
+  .thumb .pet {
+    width: 64px;
+    height: 60px;
+    --pet-scale: 0.55;
+  }
+
+  .month-info { min-width: 0; }
+
+  .month-info strong {
+    display: block;
+    font-size: 14px;
+  }
+
+  .month-info span {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .month-arrow {
+    margin-left: auto;
+    color: #C9BFB1;
+    font-size: 18px;
+  }
+
+  .detail-photo {
+    background: radial-gradient(circle at 50% 22%, #FFF0D2, #FFF9F0);
+    border-radius: 24px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .detail-photo .pet {
+    width: 180px;
+    height: 170px;
+    --pet-scale: 0.9;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .stat {
+    background: #fff;
+    border-radius: 14px;
+    padding: 12px 6px;
+    text-align: center;
+  }
+
+  .stat strong {
+    display: block;
+    font-size: 18px;
+    color: var(--green-dark);
+  }
+
+  .stat span {
+    display: block;
+    margin-top: 3px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin-top: 10px;
+  }
+
+  .cal-cell {
+    height: 28px;
+    border-radius: 8px;
+    background: #F7F0E4;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    color: #B0A595;
+  }
+
+  .cal-cell.on {
+    background: #CFF0DE;
+    color: #2E9B60;
+    font-weight: 700;
+  }
+
+  .badges {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .badge {
+    flex: 1;
+    text-align: center;
+    border: 1px dashed #E0D3C1;
+    border-radius: 12px;
+    padding: 10px 4px;
+    font-size: 10px;
+    color: #B0A595;
+  }
+
+  .badge.on {
+    border-style: solid;
+    border-color: #FFD166;
+    background: #FFF8E6;
+    color: #A96A1F;
+    font-weight: 600;
+  }
+
+  /* 家庭 */
+  .invite-card {
+    background: linear-gradient(135deg, #EAF9F0, #DDF5E8);
+    border-radius: 22px;
+    padding: 18px;
+  }
+
+  .code {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin: 8px 0 12px;
+    color: var(--green-dark);
+  }
+
+  .member {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .member:last-child { border-bottom: 0; }
+
+  .member .avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .role {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted);
+    background: #F7F0E4;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
+  .role.owner {
+    color: #A96A1F;
+    background: #FFF3D6;
+  }
+
+  /* 我的 */
+  .profile-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+  }
+
+  .profile-card .avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 18px;
+  }
+
+  .profile-card h3 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .profile-card p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .menu {
+    margin-top: 12px;
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .menu-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    background: transparent;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    width: 100%;
+    text-align: left;
+    font-family: var(--font);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .menu-row:last-child { border-bottom: 0; }
+
+  .menu-row .arrow {
+    margin-left: auto;
+    color: #C9BFB1;
+    font-size: 16px;
+  }
+
+  .menu-row.danger { color: var(--danger); }
+
+  /* 设置 */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .setting-row:last-child { border-bottom: 0; }
+
+  .setting-row .value {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* 说明面板 */
+  .notes {
+    position: sticky;
+    top: 24px;
+    background: #fff;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .notes h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+  }
+
+  .notes .eyebrow {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--green-dark);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .notes ul {
+    margin: 14px 0 0;
+    padding-left: 18px;
+    color: #4A4238;
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  .notes li { margin-bottom: 6px; }
+
+  .notes .hint {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #FFF8E6;
+    border: 1px solid #FFE6AE;
+    color: #8A6218;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--font);
+    padding: 2px 0 10px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .workspace { grid-template-columns: 1fr; }
+    .notes { position: static; }
+    .phone { width: min(375px, 92vw); }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>习惯养成小程序 · 交互稿</h1>
+  <p>v1.0 · 第一版范围：打卡 + 单宠物成长 + 家庭共享。点击手机内的按钮可以体验完整流程，右侧查看当前页面的结构说明。</p>
+</header>
+
+<main class="layout">
+  <div class="workspace">
+    <section>
+      <div class="picker" id="picker">
+        <button class="pick" data-screen="login">登录</button>
+        <button class="pick" data-screen="onboarding">首次引导</button>
+        <button class="pick on" data-screen="home">首页</button>
+        <button class="pick" data-screen="habits">习惯</button>
+        <button class="pick" data-screen="archive">成长册</button>
+        <button class="pick" data-screen="archiveDetail">成长册详情</button>
+        <button class="pick" data-screen="family">家庭</button>
+        <button class="pick" data-screen="mine">我的</button>
+        <button class="pick" data-screen="settings">设置</button>
+      </div>
+
+      <div class="phone">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="right">
+            <span class="signal"><i></i><i></i><i></i><i></i></span>
+            <span>5G</span>
+            <span class="battery"><i></i></span>
+          </span>
+        </div>
+
+        <div class="viewport" id="viewport">
+
+          <!-- 登录 -->
+          <section class="screen" data-screen="login">
+            <div class="login">
+              <div class="brand-badge">芽</div>
+              <h2>小习惯，大成长</h2>
+              <p class="sub">每天喂一喂，小恐龙就长大一点</p>
+
+              <div class="login-pet">
+                <svg class="pet" data-color="green" viewBox="0 0 220 200" aria-label="小恐龙">
+                  <ellipse class="shadow" cx="110" cy="184" rx="58" ry="9"></ellipse>
+                  <path class="tail" d="M62 140 C40 150 26 168 30 182 C44 180 60 168 72 154 Z"></path>
+                  <ellipse class="belly" cx="112" cy="148" rx="34" ry="30"></ellipse>
+                  <ellipse class="body" cx="108" cy="138" rx="56" ry="44"></ellipse>
+                  <rect class="foot" x="78" y="164" width="24" height="26" rx="12"></rect>
+                  <rect class="foot" x="116" y="164" width="24" height="26" rx="12"></rect>
+                  <circle class="head" cx="146" cy="92" r="40"></circle>
+                  <path class="spikes" d="M120 54 L128 34 L138 56 Z M104 48 L112 28 L122 50 Z M88 50 L96 32 L106 52 Z"></path>
+                  <circle class="cheek" cx="166" cy="106" r="8"></circle>
+                  <circle class="eye" cx="156" cy="84" r="6"></circle>
+                  <circle class="eyeShine" cx="158" cy="82" r="2"></circle>
+                  <path class="smile" d="M152 106 Q158 112 164 106"></path>
+                  <path class="arm" d="M72 128 Q58 136 62 148 Q70 148 78 140 Z"></path>
+                </svg>
+              </div>
+
+              <div class="agree" id="agreeRow">
+                <span class="checkbox" id="agreeBox"></span>
+                <span>我已阅读并同意《用户协议》《隐私政策》和《儿童个人信息保护规则》</span>
+              </div>
+              <button class="btn btn-primary" id="loginBtn">微信一键登录</button>
+              <p class="login-tip">仅使用微信身份登录，不获取手机号</p>
+            </div>
+          </section>
+
+          <!-- 首次引导 -->
+          <section class="screen" data-screen="onboarding">
+            <div class="onb">
+              <div class="dots">
+                <span class="dot on"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+              </div>
+
+              <div class="onb-step on" data-step="1">
+                <h1 class="onb-title">先建立一个家庭</h1>
+                <p class="muted small" style="margin: 0 0 16px;">家庭成员可以一起记录，数据只有你们能看到。</p>
+                <div class="seg">
+                  <button class="on" data-mode="create">创建家庭</button>
+                  <button data-mode="join">加入家庭</button>
+                </div>
+
+                <div id="createPanel">
+                  <div class="field">
+                    <label>家庭名称</label>
+                    <input class="input" id="familyName" value="豆豆的家" maxlength="12" />
+                  </div>
+                  <div class="field">
+                    <label>宝宝昵称（可跳过）</label>
+                    <input class="input" id="babyNameInput" value="豆豆" maxlength="12" />
+                  </div>
+                </div>
+
+                <div id="joinPanel" style="display: none;">
+                  <div class="field">
+                    <label>6 位邀请码</label>
+                    <input class="input" id="inviteInput" placeholder="例如 8K2M9Q" maxlength="6" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="onb-step" data-step="2">
+                <h1 class="onb-title">领养一只小宠物</h1>
+                <p class="muted small" style="margin: 0 0 8px;">它会在你每次打卡时长大。</p>
+                <div class="onb-pet">
+                  <svg class="pet" id="onbPet" data-color="green" viewBox="0 0 220 200" aria-label="小恐龙">
+                    <ellipse class="shadow" cx="110" cy="184" rx="58" ry="9"></ellipse>
+                    <path class="tail" d="M62 140 C40 150 26 168 30 182 C44 180 60 168 72 154 Z"></path>
+                    <ellipse class="belly" cx="112" cy="148" rx="34" ry="30"></ellipse>
+                    <ellipse class="body" cx="108" cy="138" rx="56" ry="44"></ellipse>
+                    <rect class="foot" x="78" y="164" width="24" height="26" rx="12"></rect>
+                    <rect class="foot" x="116" y="164" width="24" height="26" rx="12"></rect>
+                    <circle class="head" cx="146" cy="92" r="40"></circle>
+                    <path class="spikes" d="M120 54 L128 34 L138 56 Z M104 48 L112 28 L122 50 Z M88 50 L96 32 L106 52 Z"></path>
+                    <circle class="cheek" cx="166" cy="106" r="8"></circle>
+                    <circle class="eye" cx="156" cy="84" r="6"></circle>
+                    <circle class="eyeShine" cx="158" cy="82" r="2"></circle>
+                    <path class="smile" d="M152 106 Q158 112 164 106"></path>
+                    <path class="arm" d="M72 128 Q58 136 62 148 Q70 148 78 140 Z"></path>
+                  </svg>
+                </div>
+                <div class="color-row" id="colorRow">
+                  <button class="color-dot on" data-color="green" aria-label="绿色"></button>
+                  <button class="color-dot" data-color="orange" aria-label="橙色"></button>
+                  <button class="color-dot" data-color="blue" aria-label="蓝色"></button>
+                </div>
+                <div class="field">
+                  <label>给它起个名字</label>
+                  <input class="input" id="petNameInput" value="小绿" maxlength="8" />
+                </div>
+              </div>
+
+              <div class="onb-step" data-step="3">
+                <h1 class="onb-title">选择要养成的小习惯</h1>
+                <p class="muted small" style="margin: 0 0 14px;">先选 1–3 个，之后可以随时调整。</p>
+                <div class="chips" id="habitChips">
+                  <button class="chip on">好好吃饭</button>
+                  <button class="chip on">收玩具</button>
+                  <button class="chip on">自己上厕所</button>
+                  <button class="chip">按时睡觉</button>
+                  <button class="chip">自己穿鞋</button>
+                  <button class="chip">自己刷牙</button>
+                </div>
+              </div>
+
+              <div class="onb-footer">
+                <button class="btn btn-ghost" id="onbPrev" style="width: 96px;">上一步</button>
+                <button class="btn btn-primary" id="onbNext">下一步</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 首页 -->
+          <section class="screen active" data-screen="home">
+            <div class="home-top">
+              <div class="avatar">豆</div>
+              <div>
+                <div class="who">豆豆的成长空间</div>
+                <span class="sub">今天也来照顾小宠物吧</span>
+              </div>
+              <button class="family-link" data-go="family">家庭</button>
+            </div>
+
+            <div class="scene">
+              <span class="stage-chip" id="stageChip">少年</span>
+              <span class="anniv-chip" data-go="archive">3 天徽章</span>
+              <div class="pet-wrap">
+                <svg class="pet" id="homePet" data-color="green" viewBox="0 0 220 200" aria-label="小恐龙">
+                  <ellipse class="shadow" cx="110" cy="184" rx="58" ry="9"></ellipse>
+                  <path class="tail" d="M62 140 C40 150 26 168 30 182 C44 180 60 168 72 154 Z"></path>
+                  <ellipse class="belly" cx="112" cy="148" rx="34" ry="30"></ellipse>
+                  <ellipse class="body" cx="108" cy="138" rx="56" ry="44"></ellipse>
+                  <rect class="foot" x="78" y="164" width="24" height="26" rx="12"></rect>
+                  <rect class="foot" x="116" y="164" width="24" height="26" rx="12"></rect>
+                  <circle class="head" cx="146" cy="92" r="40"></circle>
+                  <path class="spikes" d="M120 54 L128 34 L138 56 Z M104 48 L112 28 L122 50 Z M88 50 L96 32 L106 52 Z"></path>
+                  <circle class="cheek" cx="166" cy="106" r="8"></circle>
+                  <circle class="eye" cx="156" cy="84" r="6"></circle>
+                  <circle class="eyeShine" cx="158" cy="82" r="2"></circle>
+                  <path class="smile" d="M152 106 Q158 112 164 106"></path>
+                  <path class="arm" d="M72 128 Q58 136 62 148 Q70 148 78 140 Z"></path>
+                </svg>
+              </div>
+              <div class="pet-name" id="petNameHome">小绿<small>少年 · 再收集 28 点就长大啦</small></div>
+
+              <div class="growth">
+                <div class="growth-head">
+                  <strong>成长值 <span id="pointsText">42</span></strong>
+                  <span id="nextText">距离下一阶段 28</span>
+                </div>
+                <div class="bar"><i id="growthBar" style="width: 42%;"></i></div>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <span>今天的小任务</span>
+              <span class="small muted" id="todayCount">0 / 3</span>
+            </div>
+            <div id="habitList"></div>
+            <div class="alldone" id="allDoneBanner">今天全部完成，额外获得 1 点成长值</div>
+            <div class="undo" id="undoBar">
+              <span id="undoText">已喂 +1 成长值</span>
+              <button id="undoBtn">撤销</button>
+            </div>
+            <div class="empty" id="homeEmpty" style="display: none;">
+              还没有启用的习惯<br />去「习惯」页添加一个吧
+            </div>
+          </section>
+
+          <!-- 习惯管理 -->
+          <section class="screen" data-screen="habits">
+            <div class="section-title" style="margin-top: 4px;">
+              <span>习惯管理</span>
+              <button class="icon-btn" id="addHabitBtn" aria-label="添加习惯">+</button>
+            </div>
+            <p class="muted small" style="margin: 0 0 8px;">最多 5 个。停用后首页不再展示，历史记录会保留。</p>
+            <div class="card" id="habitManageList"></div>
+            <p class="muted small" style="margin-top: 12px; text-align: center;">长按可拖动排序（正式版）</p>
+          </section>
+
+          <!-- 成长册 -->
+          <section class="screen" data-screen="archive">
+            <h1 class="onb-title" style="margin-top: 4px;">成长册</h1>
+            <div class="current-card">
+              <span class="label">正在进行</span>
+              <h3>2026-12 · 小绿</h3>
+              <p class="small muted" style="margin: 0;">少年 · 已陪伴 7 天 · 本月 1 枚徽章</p>
+            </div>
+
+            <div class="section-title"><span>历史月份</span></div>
+            <div class="month-card" data-go="archiveDetail">
+              <div class="thumb">
+                <svg class="pet" data-color="green" viewBox="0 0 220 200" aria-label="小绿">
+                  <ellipse class="shadow" cx="110" cy="184" rx="58" ry="9"></ellipse>
+                  <path class="tail" d="M62 140 C40 150 26 168 30 182 C44 180 60 168 72 154 Z"></path>
+                  <ellipse class="belly" cx="112" cy="148" rx="34" ry="30"></ellipse>
+                  <ellipse class="body" cx="108" cy="138" rx="56" ry="44"></ellipse>
+                  <rect class="foot" x="78" y="164" width="24" height="26" rx="12"></rect>
+                  <rect class="foot" x="116" y="164" width="24" height="26" rx="12"></rect>
+                  <circle class="head" cx="146" cy="92" r="40"></circle>
+                  <path class="spikes" d="M120 54 L128 34 L138 56 Z M104 48 L112 28 L122 50 Z M88 50 L96 32 L106 52 Z"></path>
+                  <circle class="cheek" cx="166" cy="106" r="8"></circle>
+                  <circle class="eye" cx="156" cy="84" r="6"></circle>
+                  <circle class="eyeShine" cx="158" cy="82" r="2"></circle>
+                  <path class="smile" d="M152 106 Q158 112 164 106"></path>
+                  <path class="arm" d="M72 128 Q58 136 62 148 Q70 148 78 140 Z"></path>
+                </svg>
+              </div>
+              <div class="month-info">
+                <strong>2026-11 · 小绿</strong>
+                <span>青年 · 24 天 · 最长连续 12 天</span>
+              </div>
+              <span class="month-arrow">›</span>
+            </div>
+
+            <div class="month-card" data-go="archiveDetail">
+              <div class="thumb">
+                <svg class="pet" data-color="blue" viewBox="0 0 220 200" aria-label="小蓝">
+                  <ellipse class="shadow" cx="110" cy="184" rx="58" ry="9"></ellipse>
+                  <path class="tail" d="M62 140 C40 150 26 168 30 182 C44 180 60 168 72 154 Z"></path>
+                  <ellipse class="belly" cx="112" cy="148" rx="34" ry="30"></ellipse>
+                  <ellipse class="body" cx="108" cy="138" rx="56" ry="44"></ellipse>
+                  <rect class="foot" x="78" y="164" width="24" height="26" rx="12"></rect>
+                  <rect class="foot" x="116" y="164" width="24" height="26" rx="12"></rect>
+                  <circle class="head" cx="146" cy="92" r="40"></circle>
+                  <path class="spikes" d="M120 54 L128 34 L138 56 Z M104 48 L112 28 L122 50 Z M88 50 L96 32 L106 52 Z"></path>
+                  <circle class="cheek" cx="166" cy="106" r="8"></circle>
+                  <circle class="eye" cx="156" cy="84" r="6"></circle>
+                  <circle class="eyeShine" cx="158" cy="82" r="2"></circle>
+                  <path class="smile" d="M152 106 Q158 112 164 106"></path>
+                  <path class="arm" d="M72 128 Q58 136 62 148 Q70 148 78 140 Z"></path>
+                </svg>
+              </div>
+              <div class="month-info">
+                <strong>2026-10 · 小蓝</strong>
+                <span>成年 · 28 天 · 最长连续 21 天</span>
+              </div>
+              <span class="month-arrow">›</span>
+            </div>
+          </section>
+
+          <!-- 成长册详情 -->
+          <section class="screen" data-screen="archiveDetail">
+            <button class="back" data-go="archive">‹ 返回成长册</button>
+
+            <div class="detail-photo">
+              <svg class="pet" data-color="green" viewBox="0 0 220 200" aria-label="小绿">
+                <ellipse class="shadow" cx="110" cy="184" rx="58" ry="9"></ellipse>
+                <path class="tail" d="M62 140 C40 150 26 168 30 182 C44 180 60 168 72 154 Z"></path>
+                <ellipse class="belly" cx="112" cy="148" rx="34" ry="30"></ellipse>
+                <ellipse class="body" cx="108" cy="138" rx="56" ry="44"></ellipse>
+                <rect class="foot" x="78" y="164" width="24" height="26" rx="12"></rect>
+                <rect class="foot" x="116" y="164" width="24" height="26" rx="12"></rect>
+                <circle class="head" cx="146" cy="92" r="40"></circle>
+                <path class="spikes" d="M120 54 L128 34 L138 56 Z M104 48 L112 28 L122 50 Z M88 50 L96 32 L106 52 Z"></path>
+                <circle class="cheek" cx="166" cy="106" r="8"></circle>
+                <circle class="eye" cx="156" cy="84" r="6"></circle>
+                <circle class="eyeShine" cx="158" cy="82" r="2"></circle>
+                <path class="smile" d="M152 106 Q158 112 164 106"></path>
+                <path class="arm" d="M72 128 Q58 136 62 148 Q70 148 78 140 Z"></path>
+              </svg>
+              <div style="font-size: 18px; font-weight: 700;">小绿 · 2026-11</div>
+              <p class="small muted" style="margin: 4px 0 0;">本月陪伴了 24 天</p>
+            </div>
+
+            <div class="stats">
+              <div class="stat"><strong>68</strong><span>打卡次数</span></div>
+              <div class="stat"><strong>24</strong><span>活跃天数</span></div>
+              <div class="stat"><strong>12</strong><span>最长连续</span></div>
+            </div>
+
+            <div class="section-title"><span>打卡日历</span></div>
+            <div class="calendar" id="calendar"></div>
+
+            <div class="section-title"><span>获得的徽章</span></div>
+            <div class="badges">
+              <div class="badge on">3 天</div>
+              <div class="badge on">7 天</div>
+              <div class="badge">14 天</div>
+              <div class="badge">30 天</div>
+            </div>
+
+            <button class="btn btn-ghost" id="savePhotoBtn" style="margin-top: 18px;">保存毕业照</button>
+          </section>
+
+          <!-- 家庭 -->
+          <section class="screen" data-screen="family">
+            <button class="back" data-go="back">‹ 返回</button>
+            <h1 class="onb-title" style="margin-top: 0;">豆豆的家</h1>
+            <p class="muted small" style="margin: 0 0 14px;">3 位成员 · 只有家庭成员能看到记录</p>
+
+            <div class="invite-card">
+              <span class="small" style="color: #4C8B67;">邀请家人一起记录</span>
+              <div class="code">8K2M9Q</div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="copyCodeBtn">复制邀请码</button>
+                <button class="btn btn-ghost" id="shareInviteBtn">微信邀请</button>
+              </div>
+              <p class="small" style="margin: 10px 0 0; color: #6E9B80;">邀请码 24 小时内有效，仅可使用一次</p>
+            </div>
+
+            <div class="section-title"><span>家庭成员</span></div>
+            <div class="card">
+              <div class="member">
+                <div class="avatar">爸</div>
+                <div>
+                  <div style="font-size: 14px; font-weight: 600;">爸爸</div>
+                  <div class="small muted">加入于 2026-12-01</div>
+                </div>
+                <span class="role owner">管理员</span>
+              </div>
+              <div class="member">
+                <div class="avatar">妈</div>
+                <div>
+                  <div style="font-size: 14px; font-weight: 600;">妈妈</div>
+                  <div class="small muted">加入于 2026-12-02</div>
+                </div>
+                <span class="role">记录者</span>
+              </div>
+              <div class="member">
+                <div class="avatar">奶</div>
+                <div>
+                  <div style="font-size: 14px; font-weight: 600;">奶奶</div>
+                  <div class="small muted">加入于 2026-12-03</div>
+                </div>
+                <span class="role">查看者</span>
+              </div>
+            </div>
+
+            <button class="btn btn-ghost" id="transferBtn" style="margin-top: 14px;">转让管理员</button>
+            <button class="btn btn-danger" id="dismissBtn" style="margin-top: 10px;">解散家庭</button>
+          </section>
+
+          <!-- 我的 -->
+          <section class="screen" data-screen="mine">
+            <div class="card profile-card">
+              <div class="avatar">爸</div>
+              <div>
+                <h3>爸爸</h3>
+                <p>豆豆的家 · 管理员</p>
+              </div>
+            </div>
+
+            <div class="menu">
+              <button class="menu-row" data-go="family">家庭管理<span class="arrow">›</span></button>
+              <button class="menu-row" data-go="settings">提醒设置<span class="arrow">›</span></button>
+              <button class="menu-row" data-toast="将打开《隐私政策》">隐私政策<span class="arrow">›</span></button>
+              <button class="menu-row" data-toast="将打开《用户协议》">用户协议<span class="arrow">›</span></button>
+              <button class="menu-row" data-toast="习惯养成小程序 v1.0.0">关于<span class="arrow">›</span></button>
+            </div>
+
+            <button class="btn btn-ghost" id="logoutBtn" style="margin-top: 16px;">退出登录</button>
+            <button class="btn btn-danger" id="deleteAccountBtn" style="margin-top: 10px;">注销账号</button>
+            <p class="small muted" style="text-align: center; margin-top: 12px;">注销后数据不可恢复</p>
+          </section>
+
+          <!-- 设置 -->
+          <section class="screen" data-screen="settings">
+            <button class="back" data-go="back">‹ 返回</button>
+            <h1 class="onb-title" style="margin-top: 0;">设置</h1>
+
+            <div class="card">
+              <div class="setting-row">
+                <span>每日提醒</span>
+                <button class="switch on" id="reminderSwitch" aria-label="每日提醒"></button>
+              </div>
+              <div class="setting-row">
+                <span>提醒时间</span>
+                <span class="value">18:00</span>
+              </div>
+              <div class="setting-row">
+                <span>音效</span>
+                <button class="switch on" id="soundSwitch" aria-label="音效"></button>
+              </div>
+              <div class="setting-row">
+                <span>版本</span>
+                <span class="value">v1.0.0</span>
+              </div>
+            </div>
+
+            <p class="small muted" style="margin-top: 12px; line-height: 1.7;">提醒使用微信一次性订阅消息，需要你在打卡后主动订阅下一次提醒。</p>
+
+            <button class="btn btn-danger" id="settingsDeleteBtn" style="margin-top: 18px;">注销账号</button>
+          </section>
+
+        </div>
+
+        <nav class="tabbar" id="tabbar">
+          <button class="tab on" data-tab="home"><i></i>首页</button>
+          <button class="tab" data-tab="habits"><i></i>习惯</button>
+          <button class="tab" data-tab="archive"><i></i>成长册</button>
+          <button class="tab" data-tab="mine"><i></i>我的</button>
+        </nav>
+
+        <div class="toast" id="toast"></div>
+
+        <div class="sheet-mask" id="sheetMask"></div>
+        <div class="sheet" id="habitSheet">
+          <h3>添加一个习惯</h3>
+          <div class="chips" id="templateChips">
+            <button class="chip" data-template="sleep">按时睡觉</button>
+            <button class="chip" data-template="shoes">自己穿鞋</button>
+            <button class="chip" data-template="brush">自己刷牙</button>
+          </div>
+          <div class="field">
+            <label>或者自定义</label>
+            <input class="input" id="customHabitInput" maxlength="8" placeholder="例如：收拾绘本" />
+          </div>
+          <button class="btn btn-primary" id="customHabitBtn" style="margin-top: 12px;">添加习惯</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="notes">
+      <div class="eyebrow" id="notesEyebrow">页面说明</div>
+      <h2 id="notesTitle">首页</h2>
+      <ul id="notesList"></ul>
+      <div class="hint">提示：从「登录」开始点击，可以走完首次使用流程；底部 tab 可切换主页面。</div>
+    </aside>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  var stages = [
+    { min: 0, name: "幼崽" },
+    { min: 30, name: "少年" },
+    { min: 70, name: "青年" },
+    { min: 110, name: "成年" }
+  ];
+
+  var tabScreens = ["home", "habits", "archive", "mine"];
+
+  var state = {
+    screen: "home",
+    stack: [],
+    points: 42,
+    bonusGiven: false,
+    petName: "小绿",
+    petColor: "green",
+    agreed: false,
+    onboardStep: 1,
+    joinMode: false,
+    lastCheckin: null,
+    undoEndsAt: 0,
+    habits: [
+      { id: "meal", name: "好好吃饭", icon: "饭", color: "#FFA94D", checked: false, active: true },
+      { id: "toy", name: "收玩具", icon: "玩", color: "#74B9FF", checked: false, active: true },
+      { id: "toilet", name: "自己上厕所", icon: "厕", color: "#3BB273", checked: false, active: true }
+    ]
+  };
+
+  var templates = {
+    sleep: { name: "按时睡觉", icon: "睡", color: "#B39DDB" },
+    shoes: { name: "自己穿鞋", icon: "鞋", color: "#F4A261" },
+    brush: { name: "自己刷牙", icon: "刷", color: "#4FC3F7" }
+  };
+
+  var notes = {
+    login: {
+      title: "登录页",
+      items: [
+        "结构：品牌区、宠物预览、协议勾选、微信一键登录。",
+        "交互：未勾选协议时点击登录会拦截；登录后按「有无家庭」分流到引导或首页。",
+        "状态：按钮 loading、登录失败 Toast、协议链接。",
+        "合规：明确不获取手机号，只使用微信身份。"
+      ]
+    },
+    onboarding: {
+      title: "首次引导",
+      items: [
+        "三步：建家庭/加入家庭 → 领养宠物 → 选择习惯。",
+        "第一步支持创建和加入切换；邀请码 6 位，无效时输入框下方提示。",
+        "第二步可选 3 种颜色并实时预览，宠物名称 1–8 字。",
+        "第三步至少选 1 个习惯、最多 5 个；完成后进入首页并播放轻量庆祝。"
+      ]
+    },
+    home: {
+      title: "首页 · 宠物空间",
+      items: [
+        "结构：顶部家庭入口、宠物场景卡、成长条、今日习惯列表。",
+        "打卡：点击习惯卡 → 请求成功 → 成长值 +1 → 播放动画 → 出现撤销条。",
+        "全勤：全部完成额外 +1，出现全勤横幅，只加一次。",
+        "撤销：60 秒内可撤销；撤销后退回成长值，若全勤奖励已发也一并退回。",
+        "状态：骨架屏、空习惯、部分完成、全部完成、接口失败重试。"
+      ]
+    },
+    habits: {
+      title: "习惯管理",
+      items: [
+        "列表项：图标、名称、启用开关、编辑入口。",
+        "添加上限 5 个，超过后按钮置灰并提示。",
+        "停用后首页不再展示，历史打卡记录保留。",
+        "删除需二次确认，文案说明历史记录会保留。"
+      ]
+    },
+    archive: {
+      title: "成长册",
+      items: [
+        "当前月摘要卡展示进行中的宠物与进度。",
+        "历史月份按倒序展示，点击进入详情。",
+        "无历史记录时展示空状态，不出现负面文案。",
+        "月初首次进入时，首页出现「上月成长册已生成」提示。"
+      ]
+    },
+    archiveDetail: {
+      title: "成长册详情",
+      items: [
+        "毕业照：宠物、名称、月份、本月陪伴天数。",
+        "统计：打卡次数、活跃天数、最长连续。",
+        "打卡日历与徽章：只读，历史不可编辑。",
+        "保存毕业照：客户端 Canvas 绘制，首次需相册授权；拒绝授权时引导去设置。"
+      ]
+    },
+    family: {
+      title: "家庭管理",
+      items: [
+        "邀请卡：6 位邀请码、复制、微信邀请，邀请卡不含宝宝信息。",
+        "成员列表展示角色：管理员、记录者、查看者。",
+        "管理员可转让、解散；普通成员只看到退出家庭。",
+        "移除成员需二次确认，历史打卡记录保留。"
+      ]
+    },
+    mine: {
+      title: "我的",
+      items: [
+        "用户卡片与家庭信息。",
+        "菜单：家庭管理、提醒设置、隐私政策、用户协议、关于。",
+        "退出登录清除本地 token，回到登录页。",
+        "注销账号双重确认；管理员且家庭多人时先提示转让或解散。"
+      ]
+    },
+    settings: {
+      title: "设置",
+      items: [
+        "每日提醒开关与提醒时间，默认 18:00。",
+        "打开提醒时请求订阅消息授权，只申请一次性订阅。",
+        "音效开关本地即时生效，可随时关闭。",
+        "注销账号入口与风险提示。"
+      ]
+    }
+  };
+
+  function stageOf(points) {
+    var index = 0;
+    for (var i = 0; i < stages.length; i += 1) {
+      if (points >= stages[i].min) index = i;
+    }
+    return index;
+  }
+
+  function nextStage(points) {
+    var index = stageOf(points);
+    return stages[index + 1] || null;
+  }
+
+  function activeHabits() {
+    return state.habits.filter(function (h) { return h.active; });
+  }
+
+  function allChecked() {
+    var list = activeHabits();
+    return list.length > 0 && list.every(function (h) { return h.checked; });
+  }
+
+  function showToast(message) {
+    var toast = $("#toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(function () {
+      toast.classList.remove("show");
+    }, 1800);
+  }
+
+  function renderNotes(screen) {
+    var data = notes[screen] || notes.home;
+    $("#notesEyebrow").textContent = "页面说明";
+    $("#notesTitle").textContent = data.title;
+    $("#notesList").innerHTML = data.items.map(function (item) {
+      return "<li>" + item + "</li>";
+    }).join("");
+  }
+
+  function showScreen(name, noPush) {
+    if (!noPush && state.screen !== name) state.stack.push(state.screen);
+    state.screen = name;
+    $$(".screen").forEach(function (el) {
+      el.classList.toggle("active", el.dataset.screen === name);
+    });
+    $("#tabbar").style.display = tabScreens.indexOf(name) >= 0 ? "grid" : "none";
+    $$(".tab").forEach(function (el) {
+      el.classList.toggle("on", el.dataset.tab === name);
+    });
+    $$("#picker .pick").forEach(function (el) {
+      el.classList.toggle("on", el.dataset.screen === name);
+    });
+    $("#viewport").scrollTop = 0;
+    renderNotes(name);
+    if (name === "home") renderHome();
+  }
+
+  function renderPetScale() {
+    var scale = 0.78 + stageOf(state.points) * 0.08;
+    $$(".pet").forEach(function (pet) {
+      if (pet.closest(".thumb") || pet.closest(".detail-photo")) return;
+      pet.style.setProperty("--pet-scale", scale.toFixed(2));
+      if (pet.id === "homePet" || pet.id === "onbPet") {
+        pet.dataset.color = state.petColor;
+      }
+    });
+  }
+
+  function renderHome() {
+    var points = state.points;
+    var index = stageOf(points);
+    var stage = stages[index];
+    var next = nextStage(points);
+    var list = activeHabits();
+    var checked = list.filter(function (h) { return h.checked; }).length;
+
+    $("#stageChip").textContent = stage.name;
+    $("#pointsText").textContent = String(points);
+    var nameEl = $("#petNameHome");
+    nameEl.textContent = state.petName;
+    var nameSmall = document.createElement("small");
+    nameSmall.textContent = stage.name + (next ? " · 再收集 " + (next.min - points) + " 点就长大啦" : " · 已经成年啦");
+    nameEl.appendChild(nameSmall);
+    $("#nextText").textContent = next ? "距离下一阶段 " + (next.min - points) : "已经是最高阶段";
+    $("#todayCount").textContent = checked + " / " + list.length;
+
+    var base = stage.min;
+    var end = next ? next.min : Math.max(stage.min + 30, points);
+    var percent = Math.max(0, Math.min(100, ((points - base) / (end - base)) * 100));
+    $("#growthBar").style.width = percent + "%";
+
+    $("#habitList").innerHTML = list.map(function (h) {
+      return (
+        '<button class="habit-btn' + (h.checked ? " checked" : "") + '" data-habit="' + h.id + '">' +
+          '<span class="habit-icon" style="background:' + h.color + '">' + h.icon + "</span>" +
+          '<span class="habit-text"><strong>' + h.name + "</strong><small>" + (h.checked ? "今天已完成" : "点一下喂宠物") + "</small></span>" +
+          '<span class="habit-status">' + (h.checked ? "已喂" : "打卡") + "</span>" +
+        "</button>"
+      );
+    }).join("");
+
+    $("#homeEmpty").style.display = list.length ? "none" : "block";
+    $("#allDoneBanner").classList.toggle("show", list.length > 0 && allChecked());
+    renderPetScale();
+    renderUndo();
+  }
+
+  function renderUndo() {
+    var alive = state.lastCheckin && Date.now() < state.undoEndsAt;
+    if (!alive) {
+      $("#undoBar").classList.remove("show");
+      return;
+    }
+    $("#undoBar").classList.add("show");
+    $("#undoText").textContent = "已喂 +" + state.lastCheckin.delta + " 成长值";
+  }
+
+  function renderManage() {
+    $("#habitManageList").innerHTML = state.habits.map(function (h) {
+      return (
+        '<div class="habit-row">' +
+          '<span class="habit-icon" style="background:' + h.color + '">' + h.icon + "</span>" +
+          '<span style="min-width:0;"><span class="name">' + h.name + '</span><span class="desc">' + (h.active ? "首页展示中" : "已停用") + "</span></span>" +
+          '<button class="switch' + (h.active ? " on" : "") + '" data-toggle="' + h.id + '" aria-label="启用或停用"></button>' +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function bouncePet() {
+    var pet = $("#homePet");
+    pet.classList.remove("bounce");
+    void pet.offsetWidth;
+    pet.classList.add("bounce");
+  }
+
+  function checkIn(habitId) {
+    var habit = state.habits.find(function (h) { return h.id === habitId; });
+    if (!habit || !habit.active) return;
+    if (habit.checked) {
+      showToast("今天已经喂过啦");
+      return;
+    }
+
+    var wasAll = allChecked();
+    habit.checked = true;
+    var delta = 1;
+    var bonus = false;
+
+    if (!wasAll && allChecked() && !state.bonusGiven) {
+      state.bonusGiven = true;
+      bonus = true;
+      delta += 1;
+    }
+
+    var before = state.points;
+    state.points += delta;
+    var beforeStage = stageOf(before);
+    var afterStage = stageOf(state.points);
+
+    state.lastCheckin = { habitId: habitId, delta: delta, bonus: bonus };
+    state.undoEndsAt = Date.now() + 60000;
+
+    renderHome();
+    bouncePet();
+    showToast("+" + delta + " 成长值");
+
+    if (afterStage > beforeStage) {
+      setTimeout(function () {
+        showToast("长大啦，进入" + stages[afterStage].name + "阶段");
+      }, 700);
+    }
+
+    clearTimeout(checkIn.timer);
+    checkIn.timer = setTimeout(function () {
+      renderUndo();
+    }, 60000);
+  }
+
+  function undoCheckIn() {
+    if (!state.lastCheckin || Date.now() > state.undoEndsAt) {
+      showToast("已超过撤销时间");
+      return;
+    }
+    var habit = state.habits.find(function (h) { return h.id === state.lastCheckin.habitId; });
+    var wasAll = allChecked();
+    var removed = 1;
+
+    if (habit) habit.checked = false;
+    if (wasAll && state.bonusGiven) {
+      state.bonusGiven = false;
+      removed += 1;
+    }
+    state.points = Math.max(0, state.points - removed);
+    state.lastCheckin = null;
+    renderHome();
+    showToast("已撤销");
+  }
+
+  function addHabit(name, icon, color) {
+    if (state.habits.length >= 5) {
+      showToast("最多添加 5 个习惯");
+      return false;
+    }
+    state.habits.push({
+      id: "h" + Date.now(),
+      name: name,
+      icon: icon,
+      color: color,
+      checked: false,
+      active: true
+    });
+    state.bonusGiven = false;
+    renderManage();
+    renderHome();
+    return true;
+  }
+
+  function renderCalendar() {
+    var days = [1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29];
+    var html = "";
+    for (var day = 1; day <= 30; day += 1) {
+      html += '<div class="cal-cell' + (days.indexOf(day) >= 0 ? " on" : "") + '">' + day + "</div>";
+    }
+    $("#calendar").innerHTML = html;
+  }
+
+  function openSheet() {
+    $("#sheetMask").classList.add("show");
+    $("#habitSheet").classList.add("show");
+  }
+
+  function closeSheet() {
+    $("#sheetMask").classList.remove("show");
+    $("#habitSheet").classList.remove("show");
+  }
+
+  function goOnbStep(step) {
+    state.onboardStep = step;
+    $$(".onb-step").forEach(function (el) {
+      el.classList.toggle("on", Number(el.dataset.step) === step);
+    });
+    $$(".dots .dot").forEach(function (dot, index) {
+      dot.classList.toggle("on", index < step);
+    });
+    $("#onbPrev").style.visibility = step === 1 ? "hidden" : "visible";
+    $("#onbNext").textContent = step === 3 ? "完成，进首页" : "下一步";
+  }
+
+  // 事件绑定
+  $("#picker").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-screen]");
+    if (btn) showScreen(btn.dataset.screen);
+  });
+
+  $("#tabbar").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-tab]");
+    if (btn) showScreen(btn.dataset.tab);
+  });
+
+  document.addEventListener("click", function (event) {
+    var go = event.target.closest("[data-go]");
+    if (go) {
+      if (go.dataset.go === "back") {
+        var prev = state.stack.pop() || "home";
+        showScreen(prev, true);
+      } else {
+        showScreen(go.dataset.go);
+      }
+      return;
+    }
+    var toastEl = event.target.closest("[data-toast]");
+    if (toastEl) {
+      showToast(toastEl.dataset.toast);
+    }
+  });
+
+  $("#agreeBox").addEventListener("click", function () {
+    state.agreed = !state.agreed;
+    $("#agreeBox").classList.toggle("on", state.agreed);
+  });
+
+  $("#loginBtn").addEventListener("click", function () {
+    if (!state.agreed) {
+      showToast("请先阅读并同意协议");
+      return;
+    }
+    showToast("登录成功");
+    setTimeout(function () {
+      goOnbStep(1);
+      showScreen("onboarding");
+    }, 500);
+  });
+
+  $$(".seg button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.joinMode = btn.dataset.mode === "join";
+      $$(".seg button").forEach(function (item) {
+        item.classList.toggle("on", item === btn);
+      });
+      $("#createPanel").style.display = state.joinMode ? "none" : "block";
+      $("#joinPanel").style.display = state.joinMode ? "block" : "none";
+    });
+  });
+
+  $("#colorRow").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-color]");
+    if (!btn) return;
+    state.petColor = btn.dataset.color;
+    $$("#colorRow .color-dot").forEach(function (dot) {
+      dot.classList.toggle("on", dot === btn);
+    });
+    $("#onbPet").dataset.color = state.petColor;
+    renderPetScale();
+  });
+
+  $("#habitChips").addEventListener("click", function (event) {
+    var chip = event.target.closest(".chip");
+    if (!chip) return;
+    var selected = $$("#habitChips .chip.on");
+    if (!chip.classList.contains("on") && selected.length >= 5) {
+      showToast("最多选择 5 个习惯");
+      return;
+    }
+    chip.classList.toggle("on");
+  });
+
+  $("#onbNext").addEventListener("click", function () {
+    var step = state.onboardStep;
+    if (step === 1) {
+      if (state.joinMode && $("#inviteInput").value.trim().length !== 6) {
+        showToast("请输入 6 位邀请码");
+        return;
+      }
+      goOnbStep(2);
+      return;
+    }
+    if (step === 2) {
+      state.petName = $("#petNameInput").value.trim() || "小绿";
+      goOnbStep(3);
+      return;
+    }
+    var chosen = $$("#habitChips .chip.on").map(function (chip) { return chip.textContent; });
+    if (!chosen.length) {
+      showToast("至少选择一个习惯");
+      return;
+    }
+    showToast("欢迎回家");
+    renderHome();
+    showScreen("home");
+  });
+
+  $("#onbPrev").addEventListener("click", function () {
+    if (state.onboardStep > 1) goOnbStep(state.onboardStep - 1);
+  });
+
+  $("#habitList").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-habit]");
+    if (btn) checkIn(btn.dataset.habit);
+  });
+
+  $("#undoBtn").addEventListener("click", undoCheckIn);
+
+  $("#habitManageList").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-toggle]");
+    if (!btn) return;
+    var habit = state.habits.find(function (h) { return h.id === btn.dataset.toggle; });
+    if (!habit) return;
+    habit.active = !habit.active;
+    state.bonusGiven = false;
+    renderManage();
+    renderHome();
+  });
+
+  $("#addHabitBtn").addEventListener("click", openSheet);
+  $("#sheetMask").addEventListener("click", closeSheet);
+
+  $("#templateChips").addEventListener("click", function (event) {
+    var chip = event.target.closest("[data-template]");
+    if (!chip) return;
+    var tpl = templates[chip.dataset.template];
+    if (tpl && addHabit(tpl.name, tpl.icon, tpl.color)) {
+      closeSheet();
+      showToast("已添加「" + tpl.name + "」");
+    }
+  });
+
+  $("#customHabitBtn").addEventListener("click", function () {
+    var name = $("#customHabitInput").value.trim();
+    if (!name) {
+      showToast("请输入习惯名称");
+      return;
+    }
+    if (addHabit(name, name.slice(0, 1), "#FF8A65")) {
+      $("#customHabitInput").value = "";
+      closeSheet();
+      showToast("已添加「" + name + "」");
+    }
+  });
+
+  $("#copyCodeBtn").addEventListener("click", function () {
+    var code = "8K2M9Q";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () {
+        showToast("邀请码已复制");
+      }).catch(function () {
+        showToast("邀请码：" + code);
+      });
+    } else {
+      showToast("邀请码：" + code);
+    }
+  });
+
+  $("#shareInviteBtn").addEventListener("click", function () {
+    showToast("将调用微信分享邀请卡片");
+  });
+
+  $("#transferBtn").addEventListener("click", function () {
+    showToast("请选择一位成员转让管理员");
+  });
+
+  $("#dismissBtn").addEventListener("click", function () {
+    showToast("解散家庭需要二次确认");
+  });
+
+  $("#logoutBtn").addEventListener("click", function () {
+    showToast("已退出登录");
+    showScreen("login");
+  });
+
+  $("#deleteAccountBtn").addEventListener("click", function () {
+    showToast("注销前需确认数据删除风险");
+  });
+
+  $("#settingsDeleteBtn").addEventListener("click", function () {
+    showToast("注销前需确认数据删除风险");
+  });
+
+  $("#reminderSwitch").addEventListener("click", function () {
+    var on = $("#reminderSwitch").classList.toggle("on");
+    showToast(on ? "已开启提醒，请允许订阅消息" : "已关闭提醒");
+  });
+
+  $("#soundSwitch").addEventListener("click", function () {
+    var on = $("#soundSwitch").classList.toggle("on");
+    showToast(on ? "音效已开启" : "音效已关闭");
+  });
+
+  $("#savePhotoBtn").addEventListener("click", function () {
+    showToast("毕业照已保存（示意）");
+  });
+
+  // 初始化
+  renderCalendar();
+  renderManage();
+  renderHome();
+  goOnbStep(1);
+  showScreen("login");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="小芽龙表情">
+<circle cx="100" cy="112" r="58" fill="#8BD8A8"/>
+<ellipse cx="128" cy="128" rx="22" ry="16" fill="#E4F8EC"/>
+<path d="M100 54 L100 34" stroke="#2E9B60" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M100 46 C88 44 80 34 84 28 C94 29 100 38 100 46 Z" fill="#3BB273"/>
+<path d="M100 42 C112 38 120 28 116 22 C106 24 100 34 100 42 Z" fill="#3BB273"/>
+<circle cx="80" cy="104" r="6" fill="#2F2A24"/>
+<circle cx="83" cy="101" r="2" fill="#fff"/>
+<circle cx="120" cy="104" r="6" fill="#2F2A24"/>
+<circle cx="123" cy="101" r="2" fill="#fff"/>
+<ellipse cx="100" cy="128" rx="6" ry="7" fill="#2F2A24"/>
+<circle cx="64" cy="122" r="6" fill="#FFB3B3"/>
+</svg>

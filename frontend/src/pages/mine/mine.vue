@@ -1,49 +1,66 @@
 <template>
-  <view class="page">
+  <view class="mine">
     <view class="profile">
-      <view class="avatar">
-        <text v-if="avatarText">{{ avatarText }}</text>
-        <text v-else class="avatar__placeholder">未登录</text>
+      <view class="profile__avatar">
+        <image
+          v-if="avatarUrl"
+          class="profile__avatar-img"
+          :src="avatarUrl"
+          mode="aspectFill"
+        />
+        <text v-else class="profile__avatar-text">{{ avatarText }}</text>
       </view>
 
       <view class="profile__info">
         <text class="profile__name">{{ displayName }}</text>
-        <text class="profile__desc">{{ isLoggedIn ? `用户 ID：${user?.id}` : '登录后可同步用户信息' }}</text>
+        <text class="profile__family">{{ familyName }} · {{ petName }}</text>
+      </view>
+
+      <view class="profile__pet">
+        <image class="profile__pet-img" :src="petImage" mode="aspectFit" />
       </view>
     </view>
 
-    <view v-if="isLoggedIn" class="card">
-      <wd-cell-group border>
-        <wd-cell title="昵称" :value="user?.nickname || '未设置'" />
-        <wd-cell title="OpenID" :value="maskedOpenid" />
-        <wd-cell title="注册时间" :value="registeredAt" />
-      </wd-cell-group>
-
-      <wd-button
-        block
-        custom-class="btn-spacing"
-        :loading="refreshing"
-        @click="refreshUser"
+    <view class="menu">
+      <view
+        v-for="item in menuItems"
+        :key="item.key"
+        class="menu__item"
+        hover-class="menu__item--active"
+        @tap="handleMenu(item.key)"
       >
-        刷新用户信息
-      </wd-button>
-      <wd-button
-        type="danger"
-        plain
-        block
-        custom-class="btn-spacing"
-        @click="handleLogout"
-      >
-        退出登录
-      </wd-button>
+        <view
+          class="menu__icon"
+          :style="{ backgroundColor: toneBackground(item.tone) }"
+        >
+          <text class="menu__icon-text" :style="{ color: toneColor(item.tone) }">
+            {{ item.icon }}
+          </text>
+        </view>
+        <text class="menu__label">{{ item.label }}</text>
+        <text class="menu__arrow">›</text>
+      </view>
     </view>
 
-    <view v-else class="card">
-      <text class="tips">登录后可查看用户信息，并体验需要鉴权的接口。</text>
-      <wd-button type="primary" block custom-class="btn-spacing" @click="goLogin">
-        微信登录
-      </wd-button>
+    <view v-if="isLoggedIn" class="actions">
+      <view class="actions__item" hover-class="actions__item--active" @tap="handleLogout">
+        <text class="actions__text">退出登录</text>
+      </view>
+      <view
+        class="actions__item"
+        hover-class="actions__item--active"
+        @tap="handleDeleteAccount"
+      >
+        <text class="actions__text actions__text--danger">注销账号</text>
+      </view>
     </view>
+    <view v-else class="actions">
+      <view class="actions__item" hover-class="actions__item--active" @tap="goLogin">
+        <text class="actions__text actions__text--primary">微信登录</text>
+      </view>
+    </view>
+
+    <text class="version">小芽龙 v{{ version }}</text>
   </view>
 </template>
 
@@ -53,115 +70,348 @@ import { onShow } from '@dcloudio/uni-app'
 import { storeToRefs } from 'pinia'
 
 import { useUserStore } from '@/store/user'
-import { formatDate } from '@/utils/common'
+import { showToast } from '@/utils/common'
+import { clearOnboardingProfile, getOnboardingProfile } from '@/utils/onboarding'
+import { getPetStage } from '@/utils/pet'
+import { clearRecords, getGrowthPoints } from '@/utils/records'
+
+interface MenuItem {
+  key: string
+  label: string
+  icon: string
+  tone: string
+}
+
+const INVITE_KEY = 'myapp_invite_code'
+const version = '1.0.0'
+
+const TONE_BACKGROUNDS: Record<string, string> = {
+  green: '#EAF9F0',
+  orange: '#FFE3C7',
+  blue: '#DCEEFF',
+  yellow: '#FFF0C2'
+}
+
+const TONE_COLORS: Record<string, string> = {
+  green: '#2E9B60',
+  orange: '#B0713A',
+  blue: '#3A6EA5',
+  yellow: '#8A6D1F'
+}
+
+const menuItems: MenuItem[] = [
+  { key: 'family', label: '家庭管理', icon: '家', tone: 'green' },
+  { key: 'reminder', label: '提醒设置', icon: '铃', tone: 'orange' },
+  { key: 'privacy', label: '隐私政策', icon: '隐', tone: 'blue' },
+  { key: 'agreement', label: '用户协议', icon: '约', tone: 'yellow' },
+  { key: 'about', label: '关于', icon: '关', tone: 'green' }
+]
 
 const userStore = useUserStore()
 const { user, isLoggedIn } = storeToRefs(userStore)
 
-const refreshing = ref(false)
+const profile = ref(getOnboardingProfile())
+const points = ref(getGrowthPoints())
 
-const displayName = computed(() => user.value?.nickname || (isLoggedIn.value ? '微信用户' : '未登录'))
-const avatarText = computed(() => (user.value?.nickname ? user.value.nickname.slice(0, 1) : ''))
-const maskedOpenid = computed(() => {
-  const openid = user.value?.openid || ''
-  if (openid.length <= 10) {
-    return openid || '--'
-  }
-  return `${openid.slice(0, 6)}****${openid.slice(-4)}`
-})
-const registeredAt = computed(() =>
-  user.value?.created_at ? formatDate(user.value.created_at, 'YYYY-MM-DD') : '--'
+const displayName = computed(() => user.value?.nickname || '微信用户')
+const avatarUrl = computed(() => user.value?.avatar_url || '')
+const avatarText = computed(() =>
+  user.value?.nickname ? user.value.nickname.slice(0, 1) : '我'
 )
+const familyName = computed(() => profile.value?.familyName || '我的家庭')
+const petName = computed(() => profile.value?.petName || '小芽龙')
+const petImage = computed(() => {
+  const stage = getPetStage(points.value)
+  const color = profile.value?.petColor || 'green'
+  return `/static/pets/pet_stage${stage.stage}_${color}.svg`
+})
 
-async function refreshUser() {
-  refreshing.value = true
-  try {
-    await userStore.fetchMe()
-    uni.showToast({ title: '已刷新', icon: 'none' })
-  } catch {
-    userStore.logout()
-  } finally {
-    refreshing.value = false
+function toneBackground(tone: string): string {
+  return TONE_BACKGROUNDS[tone] || '#EFE7DA'
+}
+
+function toneColor(tone: string): string {
+  return TONE_COLORS[tone] || '#8C8275'
+}
+
+function handleMenu(key: string) {
+  if (key === 'family') {
+    uni.navigateTo({ url: '/pages/family/index' })
+    return
   }
+  if (key === 'reminder') {
+    uni.showModal({
+      title: '提醒设置',
+      content: '提醒功能将在订阅消息配置完成后开放，默认提醒时间为 18:00。',
+      showCancel: false
+    })
+    return
+  }
+  if (key === 'privacy') {
+    uni.showModal({
+      title: '隐私政策',
+      content:
+        '我们仅通过微信身份完成登录，不收集手机号；打卡与成长数据仅用于展示家庭成长记录。',
+      showCancel: false
+    })
+    return
+  }
+  if (key === 'agreement') {
+    uni.showModal({
+      title: '用户协议',
+      content:
+        '使用小芽龙即表示你同意遵守相关法律法规，并理解本工具不提供医疗或教育建议。',
+      showCancel: false
+    })
+    return
+  }
+  if (key === 'about') {
+    uni.showModal({
+      title: '关于小芽龙',
+      content: `小芽龙 v${version}，陪孩子一起养成好习惯。`,
+      showCancel: false
+    })
+  }
+}
+
+function clearLocalAccount() {
+  userStore.logout()
+  clearOnboardingProfile()
+  clearRecords()
+  uni.removeStorageSync(INVITE_KEY)
 }
 
 function handleLogout() {
-  userStore.logout()
-  uni.showToast({ title: '已退出登录', icon: 'none' })
+  uni.showModal({
+    title: '退出登录',
+    content: '退出后本地账号数据将被清除，确定退出吗？',
+    confirmColor: '#E5533D',
+    success: (res) => {
+      if (!res.confirm) {
+        return
+      }
+      clearLocalAccount()
+      showToast('已退出登录')
+      setTimeout(() => {
+        uni.reLaunch({ url: '/pages/login/login' })
+      }, 500)
+    }
+  })
+}
+
+function handleDeleteAccount() {
+  uni.showModal({
+    title: '注销账号',
+    content: '注销后本地账号数据将被删除，且无法恢复。确定继续吗？',
+    confirmColor: '#E5533D',
+    success: (first) => {
+      if (!first.confirm) {
+        return
+      }
+      uni.showModal({
+        title: '再次确认',
+        content: '这是最后一次确认，注销后所有成长记录都会消失。',
+        confirmText: '确认注销',
+        confirmColor: '#E5533D',
+        success: (second) => {
+          if (!second.confirm) {
+            return
+          }
+          clearLocalAccount()
+          showToast('账号已注销')
+          setTimeout(() => {
+            uni.reLaunch({ url: '/pages/login/login' })
+          }, 600)
+        }
+      })
+    }
+  })
 }
 
 function goLogin() {
-  uni.navigateTo({ url: '/pages/login/login' })
+  uni.reLaunch({ url: '/pages/login/login' })
 }
 
 onShow(() => {
-  if (isLoggedIn.value && !user.value) {
-    userStore.fetchMe().catch(() => userStore.logout())
-  }
+  profile.value = getOnboardingProfile()
+  points.value = getGrowthPoints()
 })
 </script>
 
 <style lang="scss">
-.page {
+.mine {
   min-height: 100vh;
-  padding: 32rpx;
+  padding: 24rpx 32rpx 60rpx;
   box-sizing: border-box;
+  background-color: #fff9f0;
 }
 
 .profile {
   display: flex;
   align-items: center;
-  padding: 40rpx 8rpx;
+  padding: 32rpx;
+  background-color: #ffffff;
+  border-radius: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(76, 60, 34, 0.08);
+
+  &__avatar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 112rpx;
+    height: 112rpx;
+    overflow: hidden;
+    background-color: #eaf9f0;
+    border-radius: 50%;
+  }
+
+  &__avatar-img {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__avatar-text {
+    font-size: 40rpx;
+    font-weight: 600;
+    color: #2e9b60;
+  }
 
   &__info {
+    flex: 1;
+    min-width: 0;
     margin-left: 24rpx;
   }
 
   &__name {
     display: block;
-    font-size: 38rpx;
+    font-size: 36rpx;
     font-weight: 600;
-    color: #1f2329;
+    color: #2f2a24;
   }
 
-  &__desc {
+  &__family {
     display: block;
-    margin-top: 10rpx;
+    margin-top: 8rpx;
+    overflow: hidden;
     font-size: 24rpx;
-    color: #8f959e;
+    color: #8c8275;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__pet {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 96rpx;
+    height: 96rpx;
+    margin-left: 16rpx;
+    background-color: #f3fbf6;
+    border-radius: 28rpx;
+  }
+
+  &__pet-img {
+    width: 80rpx;
+    height: 80rpx;
   }
 }
 
-.avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 120rpx;
-  height: 120rpx;
-  font-size: 40rpx;
-  color: #ffffff;
-  background: linear-gradient(135deg, #1989fa, #4fc3f7);
-  border-radius: 50%;
-
-  &__placeholder {
-    font-size: 22rpx;
-  }
-}
-
-.card {
-  padding: 32rpx;
-  background-color: #ffffff;
-  border-radius: 24rpx;
-}
-
-.tips {
-  display: block;
-  font-size: 26rpx;
-  color: #8f959e;
-  line-height: 1.6;
-}
-
-.btn-spacing {
+.menu {
   margin-top: 24rpx;
+  padding: 0 32rpx;
+  background-color: #ffffff;
+  border-radius: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(76, 60, 34, 0.08);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    padding: 26rpx 0;
+    border-bottom: 2rpx solid #f7f0e5;
+    border-radius: 12rpx;
+  }
+
+  &__item:last-child {
+    border-bottom: none;
+  }
+
+  &__item--active {
+    background-color: #fdf8f0;
+  }
+
+  &__icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 64rpx;
+    height: 64rpx;
+    border-radius: 18rpx;
+  }
+
+  &__icon-text {
+    font-size: 26rpx;
+    font-weight: 600;
+  }
+
+  &__label {
+    flex: 1;
+    margin-left: 20rpx;
+    font-size: 28rpx;
+    color: #2f2a24;
+  }
+
+  &__arrow {
+    flex: none;
+    font-size: 32rpx;
+    color: #c9bfae;
+  }
+}
+
+.actions {
+  margin-top: 24rpx;
+  background-color: #ffffff;
+  border-radius: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(76, 60, 34, 0.08);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 96rpx;
+    border-bottom: 2rpx solid #f7f0e5;
+  }
+
+  &__item:last-child {
+    border-bottom: none;
+  }
+
+  &__item--active {
+    background-color: #fdf8f0;
+  }
+
+  &__text {
+    font-size: 28rpx;
+    color: #2f2a24;
+  }
+
+  &__text--danger {
+    color: #e5533d;
+  }
+
+  &__text--primary {
+    font-weight: 600;
+    color: #2e9b60;
+  }
+}
+
+.version {
+  display: block;
+  margin-top: 32rpx;
+  font-size: 22rpx;
+  color: #b0a595;
+  text-align: center;
 }
 </style>

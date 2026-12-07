@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="小芽龙 4 阶段">
+<ellipse cx="100" cy="180" rx="58" ry="9" fill="rgba(76,60,34,0.10)"/>
+<path d="M56 146 C32 156 18 176 24 188 C42 186 58 172 70 160 Z" fill="#9AD8FF"/>
+<rect x="78" y="170" width="24" height="18" rx="9" fill="#9AD8FF"/>
+<rect x="108" y="170" width="24" height="18" rx="9" fill="#9AD8FF"/>
+<path d="M100 96 C62 96 48 124 50 152 C52 174 74 184 100 184 C126 184 148 174 150 152 C152 124 138 96 100 96 Z" fill="#9AD8FF"/>
+<ellipse cx="100" cy="148" rx="32" ry="28" fill="#E7F5FF"/>
+<path d="M60 128 Q46 138 50 152 Q62 152 72 140 Z" fill="#9AD8FF"/>
+<path d="M62 116 L48 100 L68 106 Z" fill="#5FB6E8"/>
+<path d="M74 102 L62 86 L82 94 Z" fill="#5FB6E8"/>
+<path d="M88 92 L78 76 L96 84 Z" fill="#5FB6E8"/>
+<circle cx="116" cy="86" r="38" fill="#9AD8FF"/>
+<ellipse cx="140" cy="94" rx="18" ry="13" fill="#E7F5FF"/>
+<circle cx="128" cy="80" r="5.5" fill="#2F2A24"/>
+<circle cx="129.76" cy="78.13" r="1.76" fill="#fff"/>
+<circle cx="148" cy="82" r="5" fill="#2F2A24"/>
+<circle cx="149.6" cy="80.3" r="1.6" fill="#fff"/>
+<circle cx="120" cy="100" r="7" fill="#FFB3B3"/>
+<path d="M132 100 Q140 107 148 100" stroke="#2F2A24" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+<path d="M116 48 L116 28" stroke="#2E9B60" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M116 40 C102 38 92 28 96 20 C108 21 116 31 116 40 Z" fill="#3BB273"/>
+<path d="M116 36 C130 32 140 22 136 14 C124 16 116 26 116 36 Z" fill="#3BB273"/>
+<circle cx="109" cy="9" r="5" fill="#FFD166"/>
+<circle cx="123" cy="9" r="5" fill="#FFD166"/>
+<circle cx="109" cy="20" r="5" fill="#FFD166"/>
+<circle cx="123" cy="20" r="5" fill="#FFD166"/>
+<circle cx="116" cy="7" r="5" fill="#FFD166"/>
+<circle cx="116" cy="14" r="4" fill="#FFA94D"/>
+</svg>

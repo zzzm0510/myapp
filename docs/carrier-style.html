@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>成长型载体视觉方案 · 小芽龙</title>
+<style>
+  :root {
+    --bg: #F6F1E8;
+    --cream: #FFF9F0;
+    --card: #FFFFFF;
+    --text: #2F2A24;
+    --muted: #8C8275;
+    --line: #EDE2D2;
+    --green: #3BB273;
+    --green-dark: #2E9B60;
+    --green-soft: #EAF9F0;
+    --orange: #FFA94D;
+    --yellow: #FFD166;
+    --blue: #74B9FF;
+    --danger: #E5533D;
+    --radius: 22px;
+    --shadow: 0 10px 30px rgba(76, 60, 34, 0.08);
+    --font: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 28px;
+    align-items: center;
+    background: var(--cream);
+    border-radius: 32px;
+    padding: 34px;
+    box-shadow: var(--shadow);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--green-dark);
+    background: var(--green-soft);
+    border: 1px solid #C9EEDB;
+    padding: 7px 12px;
+    border-radius: 999px;
+  }
+
+  h1 {
+    margin: 16px 0 10px;
+    font-size: 38px;
+    letter-spacing: 1px;
+    line-height: 1.2;
+  }
+
+  .hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+  }
+
+  .hero-pet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-pet svg {
+    width: 300px;
+    height: auto;
+    filter: drop-shadow(0 16px 22px rgba(59, 178, 115, 0.16));
+  }
+
+  .pet-name {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .pet-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .colors {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .color {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .color[data-color="green"] { background: #8BD8A8; }
+  .color[data-color="orange"] { background: #FFC08A; }
+  .color[data-color="blue"] { background: #9AD8FF; }
+  .color.on { border-color: var(--text); box-shadow: 0 0 0 3px var(--cream) inset; }
+
+  .section { margin-top: 52px; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .section-head span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .why {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .why-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .why-card strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+
+  .why-card p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .stage-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px 16px 16px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stage-card::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 70%;
+    height: 4px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #BFE9D2, var(--green));
+    border-radius: 999px;
+    opacity: 0.55;
+  }
+
+  .stage-card svg {
+    width: 100%;
+    max-width: 190px;
+    height: 170px;
+    display: block;
+    margin: 0 auto 8px;
+  }
+
+  .stage-name {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .stage-range {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--green-dark);
+    background: var(--green-soft);
+    border-radius: 999px;
+    padding: 3px 9px;
+  }
+
+  .stage-desc {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    text-align: left;
+  }
+
+  .palettes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .palette-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+
+  .palette-card svg {
+    width: 150px;
+    height: 145px;
+  }
+
+  .palette-name {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .swatches {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    border: 1px solid rgba(47, 42, 36, 0.08);
+  }
+
+  .faces {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .face-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+
+  .face-card svg {
+    width: 110px;
+    height: 110px;
+  }
+
+  .face-card strong { display: block; font-size: 14px; margin-top: 4px; }
+  .face-card span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .motion {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 20px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    align-items: center;
+  }
+
+  .motion-stage {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    min-height: 240px;
+    background: radial-gradient(circle at 50% 60%, #FFF0D2, #FFF9F0 70%);
+    border-radius: 20px;
+  }
+
+  .motion-stage svg { width: 210px; height: auto; }
+
+  .anim-pet.idle { animation: float 2.4s ease-in-out infinite; }
+  .anim-pet.cheer { animation: cheer 0.6s ease; }
+  .anim-pet.levelup { animation: levelup 1.1s ease; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+
+  @keyframes cheer {
+    0% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-16px) scale(1.04); }
+    60% { transform: translateY(2px) scale(0.99); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  @keyframes levelup {
+    0% { transform: scale(1); filter: brightness(1); }
+    45% { transform: scale(1.12); filter: brightness(1.15); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  .motion-copy h3 { margin: 0 0 8px; font-size: 18px; }
+  .motion-copy p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+
+  .motion-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .motion-btns button {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    font-size: 12px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+
+  .motion-btns button.on {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  .alternatives {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .alt-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .alt-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .alt-head svg { width: 72px; height: 72px; flex: none; }
+  .alt-head strong { display: block; font-size: 15px; }
+  .alt-head span { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+
+  .alt-card p {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .alt-card .line {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .alt-card .good { color: var(--green-dark); }
+  .alt-card .bad { color: #B0713A; }
+
+  .specs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .spec-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .spec-card h3 { margin: 0 0 12px; font-size: 16px; }
+
+  .spec-card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  .spec-card li strong { color: var(--text); }
+
+  .swatch-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .swatch-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .swatch-item i {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    border: 1px solid rgba(47, 42, 36, 0.08);
+  }
+
+  .note {
+    margin-top: 26px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: #FFF8E6;
+    border: 1px solid #FFE6AE;
+    font-size: 13px;
+    color: #7A5A1E;
+    line-height: 1.9;
+  }
+
+  footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 11px;
+    color: #B0A595;
+  }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; }
+    .why, .stages, .faces, .alternatives { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .palettes { grid-template-columns: 1fr; }
+    .motion, .specs { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 22px 14px 60px; }
+    .hero { padding: 22px; }
+    h1 { font-size: 28px; }
+    .why, .stages, .faces, .alternatives { grid-template-columns: 1fr; }
+    .stage-card svg { height: 190px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow">成长型载体视觉方案 v1.0</span>
+      <h1>小芽龙</h1>
+      <p>
+        一只头顶会长芽的小恐龙。恐龙负责孩子的情感连接，头顶的芽负责把"坚持"变成看得见的成长：
+        每打一次卡，芽就多一片叶；坚持到月底，叶冠开花，完成毕业。
+      </p>
+      <p style="margin-top: 10px;">
+        原创形象，扁平软萌，无攻击性，适合 2–6 岁；4 个成长阶段、3 种配色、4 个表情，可直接拆成 SVG / Lottie 素材。
+      </p>
+      <div class="colors" id="colorSwitcher">
+        <button class="color on" data-color="green" aria-label="嫩芽绿"></button>
+        <button class="color" data-color="orange" aria-label="胡萝卜橙"></button>
+        <button class="color" data-color="blue" aria-label="晴空蓝"></button>
+      </div>
+    </div>
+    <div class="hero-pet">
+      <div id="heroPet"></div>
+      <div class="pet-name" id="heroPetName">小芽龙 · 成年</div>
+      <div class="pet-sub" id="heroPetSub">叶冠开花，完成本月成长</div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>为什么选它</h2>
+      <span>动物 + 植物，兼顾情感与成长表达</span>
+    </div>
+    <div class="why">
+      <div class="why-card">
+        <strong>成长一眼可见</strong>
+        <p>头顶芽、身高、体态三处同时变化，孩子不用看数字也知道"我把它养大了"。</p>
+      </div>
+      <div class="why-card">
+        <strong>有情感连接</strong>
+        <p>恐龙比植物更容易被孩子当成"我的小伙伴"，愿意每天来看它、喂它。</p>
+      </div>
+      <div class="why-card">
+        <strong>资源可控</strong>
+        <p>纯 SVG 扁平图形，4 个阶段共用同一套结构，动画用位移和缩放即可完成。</p>
+      </div>
+      <div class="why-card">
+        <strong>审核安全</strong>
+        <p>不借鉴任何知名 IP，没有尖牙、武器、恐怖元素，也没有性别刻板装饰。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>四个成长阶段</h2>
+      <span>成长值 0 / 30 / 70 / 110</span>
+    </div>
+    <div class="stages" id="stageGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>三种配色</h2>
+      <span>同一形象，不改变识别符号</span>
+    </div>
+    <div class="palettes" id="paletteGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>表情与反馈</h2>
+      <span>只做正向情绪，不做饥饿、受伤、哭泣</span>
+    </div>
+    <div class="faces" id="faceGrid"></div>
+    <div class="note">
+      反馈原则：打卡成功只给"开心 / 期待 / 惊喜"，未打卡只显示"在等你"，不出现悲伤、生气、掉血、饥饿值，
+      避免让孩子产生挫败感，也避免被审核认定为诱导或不良内容。
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>动效脚本</h2>
+      <span>单次不超过 2 秒，可静音、可跳过</span>
+    </div>
+    <div class="motion">
+      <div class="motion-stage">
+        <div class="anim-pet idle" id="animPet"></div>
+      </div>
+      <div class="motion-copy">
+        <h3>三种核心动效</h3>
+        <p>
+          待机时轻微呼吸浮动；打卡成功时跳一下并摆动头顶叶片；升级时整体放大、高光一闪。
+          所有动效优先用 transform 和 opacity，避免重绘卡顿。
+        </p>
+        <div class="motion-btns" id="motionBtns">
+          <button class="on" data-anim="idle">待机</button>
+          <button data-anim="cheer">打卡成功</button>
+          <button data-anim="levelup">阶段升级</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>备选载体</h2>
+      <span>如果主形象资源不够，可以降级选择</span>
+    </div>
+    <div class="alternatives" id="altGrid"></div>
+    <div class="note">
+      推荐顺序：小芽龙（主方案）→ 小树苗（最省资源，纯植物成长）→ 云朵兽（更软萌，但成长感弱）→ 星球宝宝（视觉酷，但 3 岁理解门槛高）。
+      后续可以把云朵兽、星球宝宝做成季节性皮肤，不改变主玩法。
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>设计与素材规范</h2>
+      <span>交给开发或外包可直接照此执行</span>
+    </div>
+    <div class="specs">
+      <div class="spec-card">
+        <h3>色板</h3>
+        <div class="swatch-row">
+          <span class="swatch-item"><i style="background:#8BD8A8"></i>身体 · 嫩芽绿</span>
+          <span class="swatch-item"><i style="background:#E4F8EC"></i>肚皮 · 浅绿</span>
+          <span class="swatch-item"><i style="background:#5FBF86"></i>背刺 · 深绿</span>
+          <span class="swatch-item"><i style="background:#3BB273"></i>叶片 · 成长绿</span>
+          <span class="swatch-item"><i style="background:#FFD166"></i>花冠 · 暖黄</span>
+          <span class="swatch-item"><i style="background:#FFA94D"></i>花心 · 橙</span>
+          <span class="swatch-item"><i style="background:#FFB3B3"></i>腮红 · 粉</span>
+          <span class="swatch-item"><i style="background:#2F2A24"></i>眼睛 · 深棕</span>
+        </div>
+        <ul style="margin-top: 14px;">
+          <li><strong>嫩芽绿</strong>：默认色，男女通用。</li>
+          <li><strong>胡萝卜橙</strong>：偏活泼，适合作为第二个月的新宠物。</li>
+          <li><strong>晴空蓝</strong>：偏安静，作为第三个月或季节限定。</li>
+          <li>叶片、花冠颜色不随身体变色，保持"成长绿"的品牌识别。</li>
+        </ul>
+      </div>
+
+      <div class="spec-card">
+        <h3>素材规格</h3>
+        <ul>
+          <li><strong>画布</strong>：200 × 200，底部留 20 安全区。</li>
+          <li><strong>阶段</strong>：4 个阶段 × 3 色 = 12 个基础 SVG。</li>
+          <li><strong>表情</strong>：开心、期待、困、惊喜，共 4 个头部素材。</li>
+          <li><strong>动效</strong>：待机 2.4s 循环、眨眼 4–6s、打卡 0.6s、升级 1.1s、全勤 1.5s。</li>
+          <li><strong>页面尺寸</strong>：首页 380rpx、成长册 280rpx、缩略图 112rpx、空状态 320rpx。</li>
+          <li><strong>格式</strong>：静态 SVG + Lottie；不使用 3D，主包控制在 2MB 内。</li>
+          <li><strong>命名</strong>：pet_stage1_green.svg、pet_stage4_orange.svg、pet_face_happy.svg。</li>
+        </ul>
+      </div>
+
+      <div class="spec-card">
+        <h3>造型规则</h3>
+        <ul>
+          <li>头身比约 1:1.2，幼年头部更大，成年拉长但保持圆润。</li>
+          <li>短手短脚、大脚掌、大眼距，避免尖牙、利爪、写实鳞片。</li>
+          <li>识别符号固定在头顶：1 片芽 → 2 片叶 → 3 片叶 → 叶冠开花。</li>
+          <li>肚皮永远比身体浅一档，眼睛永远深棕，腮红永远低饱和粉。</li>
+          <li>不穿衣服、不做性别化装饰，保证所有孩子都能代入。</li>
+        </ul>
+      </div>
+
+      <div class="spec-card">
+        <h3>禁用项</h3>
+        <ul>
+          <li>不使用任何知名 IP 的恐龙、卡通形象或配色组合。</li>
+          <li>不做饥饿、掉血、死亡、受伤、哭泣等负面状态。</li>
+          <li>不做抽奖、盲盒、概率获得皮肤的视觉暗示。</li>
+          <li>不使用真实品牌 logo、国旗、宗教符号、武器。</li>
+          <li>不在图片内嵌文字，文案全部由页面控制，方便多语言和改版。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>成长型载体视觉方案 v1.0 · 小芽龙 · 可直接用于 uni-app 页面与微信小程序审核素材</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var palettes = {
+    green: { name: "嫩芽绿", body: "#8BD8A8", belly: "#E4F8EC", dark: "#5FBF86", blush: "#FFB3B3" },
+    orange: { name: "胡萝卜橙", body: "#FFC08A", belly: "#FFF0E0", dark: "#F09A52", blush: "#FFB3B3" },
+    blue: { name: "晴空蓝", body: "#9AD8FF", belly: "#E7F5FF", dark: "#5FB6E8", blush: "#FFB3B3" }
+  };
+
+  var leaf = "#3BB273";
+  var leafDark = "#2E9B60";
+  var flower = "#FFD166";
+  var flowerCenter = "#FFA94D";
+  var shell = "#FFF6E6";
+  var shellLine = "#E8D5B8";
+  var eye = "#2F2A24";
+
+  function eyes(cx1, cy1, r1, cx2, cy2, r2) {
+    return (
+      '<circle cx="' + cx1 + '" cy="' + cy1 + '" r="' + r1 + '" fill="' + eye + '"/>' +
+      '<circle cx="' + (cx1 + r1 * 0.32) + '" cy="' + (cy1 - r1 * 0.34) + '" r="' + (r1 * 0.32) + '" fill="#fff"/>' +
+      '<circle cx="' + cx2 + '" cy="' + cy2 + '" r="' + r2 + '" fill="' + eye + '"/>' +
+      '<circle cx="' + (cx2 + r2 * 0.32) + '" cy="' + (cy2 - r2 * 0.34) + '" r="' + (r2 * 0.32) + '" fill="#fff"/>'
+    );
+  }
+
+  function sprout(stage) {
+    if (stage === 1) {
+      return (
+        '<path d="M106 102 L106 88" stroke="' + leafDark + '" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+        '<path d="M106 94 C96 92 90 84 92 78 C102 78 106 86 106 94 Z" fill="' + leaf + '"/>' +
+        '<circle cx="106" cy="86" r="3" fill="' + leafDark + '"/>'
+      );
+    }
+    if (stage === 2) {
+      return (
+        '<path d="M108 88 L108 70" stroke="' + leafDark + '" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+        '<path d="M108 82 C98 80 92 72 94 66 C104 66 108 74 108 82 Z" fill="' + leaf + '"/>' +
+        '<path d="M108 78 C118 74 124 66 122 60 C112 61 108 70 108 78 Z" fill="' + leaf + '"/>'
+      );
+    }
+    if (stage === 3) {
+      return (
+        '<path d="M114 66 L114 46" stroke="' + leafDark + '" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+        '<path d="M114 58 C102 56 94 47 97 40 C108 41 114 50 114 58 Z" fill="' + leaf + '"/>' +
+        '<path d="M114 54 C126 50 134 41 131 34 C120 36 114 45 114 54 Z" fill="' + leaf + '"/>' +
+        '<path d="M114 46 C114 36 109 30 104 28 C102 36 107 44 114 46 Z" fill="' + leafDark + '"/>' +
+        '<circle cx="114" cy="44" r="3" fill="' + leafDark + '"/>'
+      );
+    }
+    return (
+      '<path d="M116 48 L116 28" stroke="' + leafDark + '" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+      '<path d="M116 40 C102 38 92 28 96 20 C108 21 116 31 116 40 Z" fill="' + leaf + '"/>' +
+      '<path d="M116 36 C130 32 140 22 136 14 C124 16 116 26 116 36 Z" fill="' + leaf + '"/>' +
+      '<circle cx="109" cy="9" r="5" fill="' + flower + '"/>' +
+      '<circle cx="123" cy="9" r="5" fill="' + flower + '"/>' +
+      '<circle cx="109" cy="20" r="5" fill="' + flower + '"/>' +
+      '<circle cx="123" cy="20" r="5" fill="' + flower + '"/>' +
+      '<circle cx="116" cy="7" r="5" fill="' + flower + '"/>' +
+      '<circle cx="116" cy="14" r="4" fill="' + flowerCenter + '"/>'
+    );
+  }
+
+  function petSVG(stage, colorKey) {
+    var p = palettes[colorKey] || palettes.green;
+    var svg = '<svg viewBox="0 0 200 200" role="img" aria-label="小芽龙 ' + stage + ' 阶段">';
+
+    if (stage === 1) {
+      svg += '<ellipse cx="100" cy="180" rx="42" ry="7" fill="rgba(76,60,34,0.10)"/>';
+      svg += '<ellipse cx="100" cy="146" rx="26" ry="24" fill="' + p.body + '"/>';
+      svg += '<ellipse cx="100" cy="152" rx="16" ry="13" fill="' + p.belly + '"/>';
+      svg += '<path d="M82 140 Q74 144 78 150 Q84 150 88 146 Z" fill="' + p.body + '"/>';
+      svg += '<path d="M62 178 C62 154 78 142 100 142 C122 142 138 154 138 178 Z" fill="' + shell + '"/>';
+      svg += '<path d="M64 154 L73 145 L82 154 L91 145 L100 154 L109 145 L118 154 L127 145 L136 154" stroke="' + shellLine + '" stroke-width="3" fill="none" stroke-linejoin="round"/>';
+      svg += '<circle cx="106" cy="124" r="24" fill="' + p.body + '"/>';
+      svg += '<ellipse cx="118" cy="130" rx="10" ry="7" fill="' + p.belly + '"/>';
+      svg += eyes(100, 120, 5, 114, 120, 5);
+      svg += '<circle cx="94" cy="130" r="4.5" fill="' + p.blush + '"/>';
+      svg += '<circle cx="118" cy="132" r="4.5" fill="' + p.blush + '"/>';
+      svg += '<path d="M104 134 Q109 138 114 134" stroke="' + eye + '" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
+      svg += sprout(1);
+    } else if (stage === 2) {
+      svg += '<ellipse cx="100" cy="180" rx="46" ry="8" fill="rgba(76,60,34,0.10)"/>';
+      svg += '<path d="M64 154 C46 160 36 172 40 182 C52 180 62 170 72 162 Z" fill="' + p.body + '"/>';
+      svg += '<rect x="82" y="168" width="20" height="18" rx="9" fill="' + p.body + '"/>';
+      svg += '<rect x="104" y="168" width="20" height="18" rx="9" fill="' + p.body + '"/>';
+      svg += '<ellipse cx="100" cy="148" rx="38" ry="34" fill="' + p.body + '"/>';
+      svg += '<ellipse cx="100" cy="154" rx="24" ry="20" fill="' + p.belly + '"/>';
+      svg += '<path d="M70 140 Q60 146 64 156 Q72 156 78 148 Z" fill="' + p.body + '"/>';
+      svg += '<path d="M72 130 L62 118 L78 122 Z" fill="' + p.dark + '"/>';
+      svg += '<circle cx="108" cy="116" r="30" fill="' + p.body + '"/>';
+      svg += '<ellipse cx="126" cy="124" rx="14" ry="10" fill="' + p.belly + '"/>';
+      svg += eyes(118, 112, 4.5, 134, 114, 4);
+      svg += '<circle cx="110" cy="126" r="6" fill="' + p.blush + '"/>';
+      svg += '<path d="M120 128 Q126 133 132 128" stroke="' + eye + '" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
+      svg += sprout(2);
+    } else if (stage === 3) {
+      svg += '<ellipse cx="100" cy="180" rx="52" ry="8" fill="rgba(76,60,34,0.10)"/>';
+      svg += '<path d="M60 150 C38 158 26 174 30 184 C46 182 60 170 70 160 Z" fill="' + p.body + '"/>';
+      svg += '<rect x="80" y="166" width="22" height="20" rx="10" fill="' + p.body + '"/>';
+      svg += '<rect x="108" y="166" width="22" height="20" rx="10" fill="' + p.body + '"/>';
+      svg += '<path d="M100 108 C68 108 56 132 58 156 C60 174 78 182 100 182 C122 182 140 174 142 156 C144 132 132 108 100 108 Z" fill="' + p.body + '"/>';
+      svg += '<ellipse cx="100" cy="150" rx="28" ry="24" fill="' + p.belly + '"/>';
+      svg += '<path d="M64 132 Q52 140 56 152 Q66 152 74 142 Z" fill="' + p.body + '"/>';
+      svg += '<path d="M66 126 L54 112 L72 118 Z" fill="' + p.dark + '"/>';
+      svg += '<path d="M76 116 L66 102 L84 108 Z" fill="' + p.dark + '"/>';
+      svg += '<circle cx="114" cy="100" r="34" fill="' + p.body + '"/>';
+      svg += '<ellipse cx="136" cy="108" rx="16" ry="11" fill="' + p.belly + '"/>';
+      svg += eyes(126, 94, 5, 144, 96, 4.5);
+      svg += '<circle cx="118" cy="112" r="6.5" fill="' + p.blush + '"/>';
+      svg += '<path d="M128 112 Q136 118 144 112" stroke="' + eye + '" stroke-width="2.8" stroke-linecap="round" fill="none"/>';
+      svg += sprout(3);
+    } else {
+      svg += '<ellipse cx="100" cy="180" rx="58" ry="9" fill="rgba(76,60,34,0.10)"/>';
+      svg += '<path d="M56 146 C32 156 18 176 24 188 C42 186 58 172 70 160 Z" fill="' + p.body + '"/>';
+      svg += '<rect x="78" y="170" width="24" height="18" rx="9" fill="' + p.body + '"/>';
+      svg += '<rect x="108" y="170" width="24" height="18" rx="9" fill="' + p.body + '"/>';
+      svg += '<path d="M100 96 C62 96 48 124 50 152 C52 174 74 184 100 184 C126 184 148 174 150 152 C152 124 138 96 100 96 Z" fill="' + p.body + '"/>';
+      svg += '<ellipse cx="100" cy="148" rx="32" ry="28" fill="' + p.belly + '"/>';
+      svg += '<path d="M60 128 Q46 138 50 152 Q62 152 72 140 Z" fill="' + p.body + '"/>';
+      svg += '<path d="M62 116 L48 100 L68 106 Z" fill="' + p.dark + '"/>';
+      svg += '<path d="M74 102 L62 86 L82 94 Z" fill="' + p.dark + '"/>';
+      svg += '<path d="M88 92 L78 76 L96 84 Z" fill="' + p.dark + '"/>';
+      svg += '<circle cx="116" cy="86" r="38" fill="' + p.body + '"/>';
+      svg += '<ellipse cx="140" cy="94" rx="18" ry="13" fill="' + p.belly + '"/>';
+      svg += eyes(128, 80, 5.5, 148, 82, 5);
+      svg += '<circle cx="120" cy="100" r="7" fill="' + p.blush + '"/>';
+      svg += '<path d="M132 100 Q140 107 148 100" stroke="' + eye + '" stroke-width="2.8" stroke-linecap="round" fill="none"/>';
+      svg += sprout(4);
+    }
+
+    svg += "</svg>";
+    return svg;
+  }
+
+  function faceSVG(type) {
+    var body = palettes.green.body;
+    var belly = palettes.green.belly;
+    var svg = '<svg viewBox="0 0 200 200" role="img" aria-label="小芽龙表情">';
+    svg += '<circle cx="100" cy="112" r="58" fill="' + body + '"/>';
+    svg += '<ellipse cx="128" cy="128" rx="22" ry="16" fill="' + belly + '"/>';
+    svg += '<path d="M100 54 L100 34" stroke="' + leafDark + '" stroke-width="4" stroke-linecap="round" fill="none"/>';
+    svg += '<path d="M100 46 C88 44 80 34 84 28 C94 29 100 38 100 46 Z" fill="' + leaf + '"/>';
+    svg += '<path d="M100 42 C112 38 120 28 116 22 C106 24 100 34 100 42 Z" fill="' + leaf + '"/>';
+
+    if (type === "happy") {
+      svg += eyes(80, 106, 6, 120, 106, 6);
+      svg += '<circle cx="66" cy="122" r="7" fill="#FFB3B3"/>';
+      svg += '<path d="M84 126 Q100 138 116 126" stroke="' + eye + '" stroke-width="3.2" stroke-linecap="round" fill="none"/>';
+    } else if (type === "curious") {
+      svg += '<circle cx="80" cy="104" r="6" fill="' + eye + '"/><circle cx="83" cy="101" r="2" fill="#fff"/>';
+      svg += '<circle cx="120" cy="104" r="6" fill="' + eye + '"/><circle cx="123" cy="101" r="2" fill="#fff"/>';
+      svg += '<ellipse cx="100" cy="128" rx="6" ry="7" fill="' + eye + '"/>';
+      svg += '<circle cx="64" cy="122" r="6" fill="#FFB3B3"/>';
+    } else if (type === "sleepy") {
+      svg += '<path d="M72 106 Q80 99 88 106" stroke="' + eye + '" stroke-width="3" stroke-linecap="round" fill="none"/>';
+      svg += '<path d="M112 106 Q120 99 128 106" stroke="' + eye + '" stroke-width="3" stroke-linecap="round" fill="none"/>';
+      svg += '<path d="M92 128 Q100 132 108 128" stroke="' + eye + '" stroke-width="2.8" stroke-linecap="round" fill="none"/>';
+      svg += '<text x="146" y="70" font-size="18" fill="#8C8275" font-weight="700">z</text>';
+      svg += '<text x="158" y="52" font-size="13" fill="#B0A595" font-weight="700">z</text>';
+    } else {
+      svg += eyes(80, 102, 8, 120, 102, 8);
+      svg += '<ellipse cx="100" cy="130" rx="9" ry="11" fill="' + eye + '"/>';
+      svg += '<circle cx="64" cy="122" r="7" fill="#FFB3B3"/>';
+      svg += '<circle cx="136" cy="122" r="7" fill="#FFB3B3"/>';
+    }
+
+    svg += "</svg>";
+    return svg;
+  }
+
+  function altTreeSVG() {
+    return (
+      '<svg viewBox="0 0 100 100" role="img" aria-label="小树苗">' +
+      '<path d="M38 78 L62 78 L58 92 L42 92 Z" fill="#E8B27A"/>' +
+      '<rect x="48" y="46" width="4" height="34" fill="#8A6A48"/>' +
+      '<circle cx="50" cy="40" r="16" fill="#6FCF97"/>' +
+      '<circle cx="38" cy="48" r="10" fill="#8BD8A8"/>' +
+      '<circle cx="62" cy="48" r="10" fill="#8BD8A8"/>' +
+      '<circle cx="50" cy="26" r="9" fill="#8BD8A8"/>' +
+      '<circle cx="44" cy="34" r="2" fill="#2F2A24"/>' +
+      '<circle cx="56" cy="34" r="2" fill="#2F2A24"/>' +
+      "</svg>"
+    );
+  }
+
+  function altCloudSVG() {
+    return (
+      '<svg viewBox="0 0 100 100" role="img" aria-label="云朵兽">' +
+      '<path d="M24 66 Q12 66 12 54 Q12 43 24 43 Q26 28 42 28 Q55 28 59 39 Q76 38 80 52 Q86 66 72 66 Z" fill="#BFE3FF"/>' +
+      '<circle cx="40" cy="52" r="3" fill="#2F2A24"/>' +
+      '<circle cx="58" cy="52" r="3" fill="#2F2A24"/>' +
+      '<path d="M44 60 Q49 64 54 60" stroke="#2F2A24" stroke-width="2" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="34" cy="58" r="4" fill="#FFB3B3"/>' +
+      "</svg>"
+    );
+  }
+
+  function altPlanetSVG() {
+    return (
+      '<svg viewBox="0 0 100 100" role="img" aria-label="星球宝宝">' +
+      '<ellipse cx="50" cy="54" rx="42" ry="12" fill="none" stroke="#FFD166" stroke-width="5"/>' +
+      '<circle cx="50" cy="50" r="26" fill="#9AD8FF"/>' +
+      '<circle cx="42" cy="45" r="6" fill="#7EC8FF"/>' +
+      '<circle cx="60" cy="58" r="4" fill="#7EC8FF"/>' +
+      '<circle cx="42" cy="50" r="2.6" fill="#2F2A24"/>' +
+      '<circle cx="58" cy="50" r="2.6" fill="#2F2A24"/>' +
+      '<path d="M46 58 Q50 61 54 58" stroke="#2F2A24" stroke-width="1.8" stroke-linecap="round" fill="none"/>' +
+      "</svg>"
+    );
+  }
+
+  var stageInfo = [
+    { stage: 1, name: "幼崽", range: "0–29", desc: "蛋壳宝宝，只露出一片小芽，坐姿。适合第一次打卡的新鲜感。" },
+    { stage: 2, name: "少年", range: "30–69", desc: "站起来，头顶两片叶，短手短脚，表情更精神。" },
+    { stage: 3, name: "青年", range: "70–109", desc: "明显长高，三片叶，背上出现小刺，开始有小恐龙的样子。" },
+    { stage: 4, name: "成年", range: "110+", desc: "叶冠开花，体型最大，笑容自信，适合月底毕业照。" }
+  ];
+
+  var state = { color: "green" };
+
+  function renderHero() {
+    var p = palettes[state.color];
+    document.getElementById("heroPet").innerHTML = petSVG(4, state.color);
+    document.getElementById("heroPetName").textContent = "小芽龙 · 成年 · " + p.name;
+    document.getElementById("heroPetSub").textContent = "叶冠开花，完成本月成长";
+    document.querySelectorAll("#colorSwitcher .color").forEach(function (btn) {
+      btn.classList.toggle("on", btn.dataset.color === state.color);
+    });
+  }
+
+  function renderStages() {
+    document.getElementById("stageGrid").innerHTML = stageInfo.map(function (info) {
+      return (
+        '<article class="stage-card">' +
+          petSVG(info.stage, "green") +
+          '<div class="stage-name">' + info.name + "</div>" +
+          '<span class="stage-range">成长值 ' + info.range + "</span>" +
+          '<p class="stage-desc">' + info.desc + "</p>" +
+        "</article>"
+      );
+    }).join("");
+  }
+
+  function renderPalettes() {
+    document.getElementById("paletteGrid").innerHTML = Object.keys(palettes).map(function (key) {
+      var p = palettes[key];
+      return (
+        '<div class="palette-card">' +
+          petSVG(2, key) +
+          '<div class="palette-name">' + p.name + "</div>" +
+          '<div class="swatches">' +
+            '<span class="swatch" style="background:' + p.body + '"></span>' +
+            '<span class="swatch" style="background:' + p.belly + '"></span>' +
+            '<span class="swatch" style="background:' + p.dark + '"></span>' +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function renderFaces() {
+    var faces = [
+      { type: "happy", name: "开心", desc: "打卡成功默认" },
+      { type: "curious", name: "期待", desc: "今天还没打卡" },
+      { type: "sleepy", name: "困了", desc: "晚间提醒" },
+      { type: "wow", name: "惊喜", desc: "升级 / 全勤" }
+    ];
+    document.getElementById("faceGrid").innerHTML = faces.map(function (f) {
+      return (
+        '<div class="face-card">' +
+          faceSVG(f.type) +
+          "<strong>" + f.name + "</strong>" +
+          "<span>" + f.desc + "</span>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function renderAlternatives() {
+    var alts = [
+      {
+        name: "小树苗",
+        tag: "纯植物 · 最省资源",
+        svg: altTreeSVG(),
+        good: "成长隐喻直接：种子 → 发芽 → 小树 → 开花结果。",
+        bad: "情感连接弱，孩子不容易把它当成「我的小伙伴」。"
+      },
+      {
+        name: "云朵兽",
+        tag: "软萌 · 易动画",
+        svg: altCloudSVG(),
+        good: "造型柔软，变形动画好做，适合低龄。",
+        bad: "成长差异不明显，阶段之间主要靠配饰区分。"
+      },
+      {
+        name: "星球宝宝",
+        tag: "视觉酷 · 可拓展",
+        svg: altPlanetSVG(),
+        good: "长大后可以长星环、卫星，适合做收集。",
+        bad: "「星球」对 3 岁偏抽象，情感连接弱于动物。"
+      }
+    ];
+    document.getElementById("altGrid").innerHTML = alts.map(function (alt) {
+      return (
+        '<article class="alt-card">' +
+          '<div class="alt-head">' + alt.svg +
+            "<div><strong>" + alt.name + "</strong><span>" + alt.tag + "</span></div>" +
+          "</div>" +
+          '<p><span class="line good">优点：' + alt.good + "</span>" +
+          '<span class="line bad">代价：' + alt.bad + "</span></p>" +
+        "</article>"
+      );
+    }).join("");
+  }
+
+  function renderMotion() {
+    document.getElementById("animPet").innerHTML = petSVG(3, "green");
+  }
+
+  document.getElementById("colorSwitcher").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-color]");
+    if (!btn) return;
+    state.color = btn.dataset.color;
+    renderHero();
+  });
+
+  document.getElementById("motionBtns").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-anim]");
+    if (!btn) return;
+    document.querySelectorAll("#motionBtns button").forEach(function (item) {
+      item.classList.toggle("on", item === btn);
+    });
+    var pet = document.getElementById("animPet");
+    pet.classList.remove("idle", "cheer", "levelup");
+    void pet.offsetWidth;
+    if (btn.dataset.anim === "idle") {
+      pet.classList.add("idle");
+    } else {
+      pet.classList.add(btn.dataset.anim);
+    }
+  });
+
+  renderHero();
+  renderStages();
+  renderPalettes();
+  renderFaces();
+  renderAlternatives();
+  renderMotion();
+})();
+</script>
+</body>
+</html>

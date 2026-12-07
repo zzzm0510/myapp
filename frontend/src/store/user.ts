@@ -2,7 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import { getMe, loginWithCode } from '@/api/auth'
-import type { UserInfo } from '@/types/api'
+import type { LoginResult, UserInfo } from '@/types/api'
 import { clearToken, getToken, setToken } from '@/utils/request'
 
 export const useUserStore = defineStore('user', () => {
@@ -10,7 +10,7 @@ export const useUserStore = defineStore('user', () => {
   const user = ref<UserInfo | null>(null)
   const isLoggedIn = computed(() => Boolean(token.value))
 
-  async function login(): Promise<UserInfo> {
+  async function login(): Promise<LoginResult> {
     const loginRes = await new Promise<UniApp.LoginRes>((resolve, reject) => {
       uni.login({
         provider: 'weixin',
@@ -27,7 +27,7 @@ export const useUserStore = defineStore('user', () => {
     token.value = result.token
     setToken(result.token)
     user.value = result.user
-    return result.user
+    return result
   }
 
   async function fetchMe(): Promise<UserInfo | null> {

@@ -4,8 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.db import get_db
+from app.models.family import FamilyMember
 from app.models.user import User
-from app.schemas.auth import ApiResponse, LoginRequest, LoginResult, UserOut
+from app.schemas.auth import LoginRequest, LoginResult, UserOut
+from app.schemas.common import ApiResponse
 from app.security import create_access_token
 from app.services.wechat import code_to_session
 
@@ -32,8 +34,18 @@ async def login(
         db.commit()
         db.refresh(user)
 
+    membership = db.scalar(
+        select(FamilyMember).where(FamilyMember.user_id == user.id)
+    )
     token = create_access_token(user.id)
-    return ApiResponse(data=LoginResult(token=token, user=UserOut.model_validate(user)))
+    return ApiResponse(
+        data=LoginResult(
+            token=token,
+            user=UserOut.model_validate(user),
+            family_id=membership.family_id if membership else None,
+            need_onboarding=membership is None,
+        )
+    )
 
 
 @router.get("/me", response_model=ApiResponse[UserOut])

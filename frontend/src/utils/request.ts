@@ -26,6 +26,18 @@ export interface RequestOptions {
   loadingText?: string
 }
 
+export class ApiRequestError extends Error {
+  code: number
+  statusCode: number
+
+  constructor(message: string, code: number, statusCode: number) {
+    super(message)
+    this.name = 'ApiRequestError'
+    this.code = code
+    this.statusCode = statusCode
+  }
+}
+
 function redirectToLogin(): void {
   const pages = getCurrentPages()
   const current = pages[pages.length - 1]
@@ -61,17 +73,17 @@ export function request<T>(options: RequestOptions): Promise<T> {
         if (res.statusCode === 401) {
           clearToken()
           redirectToLogin()
-          reject(new Error('登录已过期，请重新登录'))
+          reject(new ApiRequestError('登录已过期，请重新登录', 1001, 401))
           return
         }
 
         if (res.statusCode < 200 || res.statusCode >= 300) {
-          const errorBody = body as { detail?: string; message?: string }
+          const errorBody = body as { code?: number; detail?: string; message?: string }
           const message = errorBody.message || errorBody.detail || `请求失败（${res.statusCode}）`
           if (showError) {
             uni.showToast({ title: message, icon: 'none' })
           }
-          reject(new Error(message))
+          reject(new ApiRequestError(message, errorBody.code ?? res.statusCode, res.statusCode))
           return
         }
 
@@ -85,7 +97,7 @@ export function request<T>(options: RequestOptions): Promise<T> {
         if (showError) {
           uni.showToast({ title: message, icon: 'none' })
         }
-        reject(new Error(message))
+        reject(new ApiRequestError(message, payload.code, res.statusCode))
       },
       fail: (error) => {
         console.error('请求失败', `${envConfig.baseURL}${url}`, error)
@@ -97,7 +109,7 @@ export function request<T>(options: RequestOptions): Promise<T> {
         if (showError) {
           uni.showToast({ title: message, icon: 'none' })
         }
-        reject(new Error(message))
+        reject(new ApiRequestError(message, -1, 0))
       },
       complete: () => {
         if (loadingText) {
