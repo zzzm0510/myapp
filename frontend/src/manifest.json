@@ -1,7 +1,7 @@
 {
     "name" : "myapp",
     "appid" : "",
-    "description" : "",
+    "description" : "myapp 微信小程序",
     "versionName" : "1.0.0",
     "versionCode" : "100",
     "transformPx" : false,

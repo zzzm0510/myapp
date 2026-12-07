@@ -20,6 +20,14 @@ class Settings(BaseSettings):
     port: int = 8008
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # 微信小程序登录
+    wx_appid: str = ""
+    wx_secret: str = ""
+
+    # 登录 token
+    jwt_secret: str = "dev-secret-change-me"
+    jwt_expire_minutes: int = 60 * 24 * 7
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
