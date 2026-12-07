@@ -1,134 +1,186 @@
 <template>
   <view class="archive">
-    <view class="current">
-      <view class="current__head">
-        <text class="current__month">{{ monthLabel }}</text>
-        <text class="current__tag">进行中</text>
-      </view>
-
-      <view class="current__pet">
-        <image class="current__pet-img" :src="petImage" mode="aspectFit" />
-      </view>
-
-      <text class="current__name">{{ petName }}</text>
-      <text class="current__meta">
-        {{ currentStage.name }} · 本月陪伴 {{ activeDays }} 天
-      </text>
-
-      <view class="stats">
-        <view class="stats__item">
-          <text class="stats__value">{{ stats.checkins }}</text>
-          <text class="stats__label">打卡次数</text>
-        </view>
-        <view class="stats__line" />
-        <view class="stats__item">
-          <text class="stats__value">{{ activeDays }}</text>
-          <text class="stats__label">活跃天数</text>
-        </view>
-        <view class="stats__line" />
-        <view class="stats__item">
-          <text class="stats__value">{{ stats.longestStreak }}</text>
-          <text class="stats__label">最长连续</text>
-        </view>
-      </view>
+    <view v-if="loading && !loadedOnce" class="archive-state">
+      <text class="archive-state__text">正在加载成长册…</text>
+    </view>
+    <view v-else-if="loadError && !loadedOnce" class="archive-state">
+      <text class="archive-state__text">{{ loadError }}</text>
+      <text class="archive-state__retry" @tap="refresh">重新加载</text>
     </view>
 
-    <view class="section">
-      <view class="section__head">
-        <text class="section__title">历史月份</text>
-        <text v-if="history.length" class="section__count">{{ history.length }} 个月</text>
-      </view>
-
-      <view v-if="history.length" class="history">
-        <view
-          v-for="item in history"
-          :key="item.month"
-          class="month-card"
-          hover-class="month-card--active"
-          :hover-stay-time="80"
-          @tap="openDetail(item.month)"
-        >
-          <view class="month-card__thumb">
-            <image class="month-card__thumb-img" :src="historyImage(item)" mode="aspectFit" />
-          </view>
-          <view class="month-card__info">
-            <text class="month-card__month">{{ item.month }}</text>
-            <text class="month-card__meta">
-              {{ historyStage(item) }} · 打卡 {{ item.checkins }} 次 · 最长连续
-              {{ item.longestStreak }} 天
-            </text>
-          </view>
-          <text class="month-card__tag">已毕业</text>
-          <text class="month-card__arrow">›</text>
+    <template v-else>
+      <view class="current">
+        <view class="current__head">
+          <text class="current__month">{{ monthLabel }}</text>
+          <text class="current__tag">进行中</text>
         </view>
-      </view>
 
-      <view v-else class="empty">
-        <image class="empty__pet" src="/static/pets/pet_face_curious.svg" mode="aspectFit" />
-        <text class="empty__title">这个月还没有毕业记录</text>
-        <text class="empty__desc">
-          坚持打卡到月底，下个月这里会出现小芽龙的毕业照。
+        <view class="current__pet">
+          <image class="current__pet-img" :src="petImage" mode="aspectFit" />
+        </view>
+
+        <text class="current__name">{{ petName }}</text>
+        <text class="current__meta">
+          {{ currentStage.name }} · 本月陪伴 {{ activeDays }} 天
         </text>
+
+        <view class="stats">
+          <view class="stats__item">
+            <text class="stats__value">{{ stats.checkins }}</text>
+            <text class="stats__label">打卡次数</text>
+          </view>
+          <view class="stats__line" />
+          <view class="stats__item">
+            <text class="stats__value">{{ activeDays }}</text>
+            <text class="stats__label">活跃天数</text>
+          </view>
+          <view class="stats__line" />
+          <view class="stats__item">
+            <text class="stats__value">{{ stats.longestStreak }}</text>
+            <text class="stats__label">最长连续</text>
+          </view>
+        </view>
       </view>
-    </view>
+
+      <view class="section">
+        <view class="section__head">
+          <text class="section__title">历史月份</text>
+          <text v-if="history.length" class="section__count">{{ history.length }} 个月</text>
+        </view>
+
+        <view v-if="history.length" class="history">
+          <view
+            v-for="item in history"
+            :key="item.month"
+            class="month-card"
+            hover-class="month-card--active"
+            :hover-stay-time="80"
+            @tap="openDetail(item.month)"
+          >
+            <view class="month-card__thumb">
+              <image class="month-card__thumb-img" :src="historyImage(item)" mode="aspectFit" />
+            </view>
+            <view class="month-card__info">
+              <text class="month-card__month">{{ item.month }}</text>
+              <text class="month-card__meta">
+                {{ historyStage(item) }} · 打卡 {{ item.checkins }} 次 · 最长连续
+                {{ item.longest_streak }} 天
+              </text>
+            </view>
+            <text class="month-card__tag">已毕业</text>
+            <text class="month-card__arrow">›</text>
+          </view>
+        </view>
+
+        <view v-else class="empty">
+          <image class="empty__pet" src="/static/pets/pet_face_curious.svg" mode="aspectFit" />
+          <text class="empty__title">这个月还没有毕业记录</text>
+          <text class="empty__desc">
+            坚持打卡到月底，下个月这里会出现小芽龙的毕业照。
+          </text>
+        </view>
+      </view>
+    </template>
   </view>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { onLoad, onShow } from '@dcloudio/uni-app'
+import { onShow } from '@dcloudio/uni-app'
 
-import type { PetColor } from '@/types/api'
+import { listArchives } from '@/api/archive'
+import { useFamilyStore } from '@/store/family'
+import type { ArchiveSummary, PetColor } from '@/types/api'
 import { formatDate } from '@/utils/common'
-import { getOnboardingProfile } from '@/utils/onboarding'
 import { getPetStage } from '@/utils/pet'
-import {
-  getActiveDays,
-  getGrowthPoints,
-  getMonthHistory,
-  getMonthStats,
-  type MonthStats
-} from '@/utils/records'
+import { ApiRequestError } from '@/utils/request'
 
-const profile = getOnboardingProfile()
-const stats = ref<MonthStats>(getMonthStats())
-const growth = ref(getGrowthPoints())
-const history = ref<MonthStats[]>([])
-const monthLabel = formatDate(new Date(), 'YYYY-MM')
+const familyStore = useFamilyStore()
 
-const currentStage = computed(() => getPetStage(growth.value))
-const activeDays = computed(() => getActiveDays(stats.value))
-const petName = computed(() => stats.value.petName || profile?.petName || '小芽龙')
+const loading = ref(false)
+const loadedOnce = ref(false)
+const loadError = ref('')
+const summaries = ref<ArchiveSummary[]>([])
+
+const currentMonth = formatDate(new Date(), 'YYYY-MM')
+const monthLabel = currentMonth
+
+const currentSummary = computed(
+  () => summaries.value.find((item) => item.month === currentMonth) ?? null
+)
+const history = computed(() =>
+  summaries.value.filter((item) => item.month !== currentMonth)
+)
+
+const currentStage = computed<{ stage: number; name: string }>(() => {
+  if (currentSummary.value) {
+    return {
+      stage: currentSummary.value.stage,
+      name: currentSummary.value.stage_name
+    }
+  }
+  return getPetStage(familyStore.family?.pet?.growth_points ?? 0)
+})
+const activeDays = computed(() => currentSummary.value?.active_days ?? 0)
+const stats = computed(() => ({
+  checkins: currentSummary.value?.checkins ?? 0,
+  longestStreak: currentSummary.value?.longest_streak ?? 0
+}))
+const petName = computed(
+  () => currentSummary.value?.pet_name || familyStore.family?.pet?.name || '小芽龙'
+)
 const petColor = computed<PetColor>(
-  () => stats.value.petColor || profile?.petColor || 'green'
+  () =>
+    (currentSummary.value?.pet_color as PetColor) ||
+    (familyStore.family?.pet?.color as PetColor) ||
+    'green'
 )
 const petImage = computed(
   () => `/static/pets/pet_stage${currentStage.value.stage}_${petColor.value}.svg`
 )
 
-function historyImage(item: MonthStats): string {
-  const stage = getPetStage(item.growthPoints)
-  return `/static/pets/pet_stage${stage.stage}_${item.petColor}.svg`
+function historyImage(item: ArchiveSummary): string {
+  return `/static/pets/pet_stage${item.stage}_${item.pet_color}.svg`
 }
 
-function historyStage(item: MonthStats): string {
-  return getPetStage(item.growthPoints).name
+function historyStage(item: ArchiveSummary): string {
+  return item.stage_name
 }
 
 function openDetail(month: string) {
   uni.navigateTo({ url: `/pages/archive/detail?month=${month}` })
 }
 
-onLoad(() => {
-  if (!profile) {
-    uni.reLaunch({ url: '/pages/onboarding/index' })
+async function refresh() {
+  if (loading.value) {
+    return
   }
-})
+  loading.value = true
+  loadError.value = ''
+  try {
+    if (!familyStore.hasFamily) {
+      const family = await familyStore.load(false, true)
+      if (!family) {
+        uni.reLaunch({ url: '/pages/onboarding/index' })
+        return
+      }
+    }
+    summaries.value = await listArchives(true)
+    loadedOnce.value = true
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.code === 1002) {
+      uni.reLaunch({ url: '/pages/onboarding/index' })
+      return
+    }
+    loadError.value = '成长册加载失败，请稍后重试'
+    console.error('加载成长册失败', error)
+  } finally {
+    loading.value = false
+  }
+}
 
 onShow(() => {
-  stats.value = getMonthStats()
-  growth.value = getGrowthPoints()
-  history.value = getMonthHistory()
+  refresh()
 })
 </script>
 
@@ -138,6 +190,26 @@ onShow(() => {
   padding: 24rpx 32rpx 60rpx;
   box-sizing: border-box;
   background-color: #fff9f0;
+}
+
+.archive-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 160rpx 40rpx;
+  text-align: center;
+
+  &__text {
+    font-size: 26rpx;
+    color: #8c8275;
+  }
+
+  &__retry {
+    margin-top: 24rpx;
+    font-size: 26rpx;
+    font-weight: 600;
+    color: #2e9b60;
+  }
 }
 
 .current {

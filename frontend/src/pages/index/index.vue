@@ -102,11 +102,6 @@ import type {
 } from '@/types/api'
 import { showToast } from '@/utils/common'
 import { getPetStage } from '@/utils/pet'
-import {
-  recordCheckin,
-  revokeCheckin,
-  saveGrowthPoints
-} from '@/utils/records'
 
 interface CheckinEffect {
   delta: number
@@ -362,12 +357,6 @@ async function handleCheckin(habit: HomeHabit) {
       return
     }
     applyServerCheckin(habit, result)
-    recordCheckin({
-      name: home.value.pet.name,
-      color: home.value.pet.color,
-      growthPoints: result.growth.total
-    })
-    saveGrowthPoints(result.growth.total)
     afterCheckin(habit, {
       delta: result.growth.delta,
       bonus: result.bonus,
@@ -398,8 +387,6 @@ function handleUndo() {
       try {
         const result = await undoCheckin(checkinId)
         applyServerUndo(result)
-        revokeCheckin(result.growth.total)
-        saveGrowthPoints(result.growth.total)
         showToast('已撤销')
       } catch (error) {
         console.error('撤销失败', error)

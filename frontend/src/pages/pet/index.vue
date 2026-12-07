@@ -1,65 +1,75 @@
 <template>
   <view class="pet">
-    <view class="hero">
-      <view class="hero__top">
-        <text class="hero__eyebrow">我的小芽龙</text>
-        <text class="hero__stage">{{ stage.name }}</text>
-      </view>
-
-      <view
-        :class="['hero__pet-wrap', { 'hero__pet-wrap--cheer': cheering }]"
-        @tap="cheerPet"
-      >
-        <image class="hero__pet" :src="petImage" mode="aspectFit" />
-      </view>
-
-      <view class="hero__name-row">
-        <text class="hero__name">{{ petName }}</text>
-        <view class="hero__rename" @tap="renamePet">改名</view>
-      </view>
-      <text class="hero__meta">成长值 {{ points }} · {{ stage.name }}</text>
+    <view v-if="loading && !loadedOnce" class="pet-state">
+      <text class="pet-state__text">正在加载宠物信息…</text>
+    </view>
+    <view v-else-if="loadError && !loadedOnce" class="pet-state">
+      <text class="pet-state__text">{{ loadError }}</text>
+      <text class="pet-state__retry" @tap="loadPet(true)">重新加载</text>
     </view>
 
-    <view class="card">
-      <view class="card__head">
-        <text class="card__title">成长进度</text>
-        <text class="card__value">{{ points }}</text>
-      </view>
-      <text class="card__hint">
-        {{ stage.next ? `距离下一阶段还需 ${remaining} 点` : '已经是最高阶段啦' }}
-      </text>
-      <view class="progress">
-        <view class="progress__fill" :style="{ width: `${progress}%` }" />
-      </view>
-      <view class="progress__axis">
-        <text class="progress__axis-text">{{ stage.min }}</text>
-        <text class="progress__axis-text">{{ stage.next ?? '满级' }}</text>
-      </view>
-    </view>
+    <template v-else>
+      <view class="hero">
+        <view class="hero__top">
+          <text class="hero__eyebrow">我的小芽龙</text>
+          <text class="hero__stage">{{ stage.name }}</text>
+        </view>
 
-    <view class="card">
-      <text class="card__title">成长阶段</text>
-      <view class="stages">
         <view
-          v-for="item in stageList"
-          :key="item.stage"
-          :class="['stage', 'stage--' + item.state]"
+          :class="['hero__pet-wrap', { 'hero__pet-wrap--cheer': cheering }]"
+          @tap="cheerPet"
         >
-          <image class="stage__img" :src="item.image" mode="aspectFit" />
-          <text class="stage__name">{{ item.name }}</text>
-          <text class="stage__min">{{ item.min }} 点</text>
+          <image class="hero__pet" :src="petImage" mode="aspectFit" />
+        </view>
+
+        <view class="hero__name-row">
+          <text class="hero__name">{{ petName }}</text>
+          <view class="hero__rename" @tap="renamePet">改名</view>
+        </view>
+        <text class="hero__meta">成长值 {{ points }} · {{ stage.name }}</text>
+      </view>
+
+      <view class="card">
+        <view class="card__head">
+          <text class="card__title">成长进度</text>
+          <text class="card__value">{{ points }}</text>
+        </view>
+        <text class="card__hint">
+          {{ stage.next ? `距离下一阶段还需 ${remaining} 点` : '已经是最高阶段啦' }}
+        </text>
+        <view class="progress">
+          <view class="progress__fill" :style="{ width: `${progress}%` }" />
+        </view>
+        <view class="progress__axis">
+          <text class="progress__axis-text">{{ stage.min }}</text>
+          <text class="progress__axis-text">{{ stage.next ?? '满级' }}</text>
         </view>
       </view>
-    </view>
 
-    <view class="card">
-      <text class="card__title">关于{{ petName }}</text>
-      <text class="about">
-        它不会饿肚子，也不会离开你。你每完成一次打卡，它就会长大一点点。
-      </text>
-    </view>
+      <view class="card">
+        <text class="card__title">成长阶段</text>
+        <view class="stages">
+          <view
+            v-for="item in stageList"
+            :key="item.stage"
+            :class="['stage', 'stage--' + item.state]"
+          >
+            <image class="stage__img" :src="item.image" mode="aspectFit" />
+            <text class="stage__name">{{ item.name }}</text>
+            <text class="stage__min">{{ item.min }} 点</text>
+          </view>
+        </view>
+      </view>
 
-    <view class="footer" hover-class="footer--active" @tap="goHome">回首页喂它</view>
+      <view class="card">
+        <text class="card__title">关于{{ petName }}</text>
+        <text class="about">
+          它不会饿肚子，也不会离开你。你每完成一次打卡，它就会长大一点点。
+        </text>
+      </view>
+
+      <view class="footer" hover-class="footer--active" @tap="goHome">回首页喂它</view>
+    </template>
   </view>
 </template>
 
@@ -67,24 +77,27 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 
+import { updatePet } from '@/api/family'
+import { useFamilyStore } from '@/store/family'
 import type { PetColor } from '@/types/api'
 import { showToast } from '@/utils/common'
-import {
-  getOnboardingProfile,
-  saveOnboardingProfile,
-  type OnboardingProfile
-} from '@/utils/onboarding'
 import { getPetStage, PET_STAGES } from '@/utils/pet'
-import { getGrowthPoints, updatePetSnapshot } from '@/utils/records'
+import { ApiRequestError } from '@/utils/request'
 
-const profile = ref<OnboardingProfile | null>(getOnboardingProfile())
-const petName = ref(profile.value?.petName || '小绿')
-const points = ref(getGrowthPoints())
+const familyStore = useFamilyStore()
+
+const loading = ref(false)
+const loadedOnce = ref(false)
+const loadError = ref('')
 const cheering = ref(false)
+const renaming = ref(false)
 
 let cheerTimer: ReturnType<typeof setTimeout> | null = null
 
-const petColor = computed<PetColor>(() => profile.value?.petColor || 'green')
+const pet = computed(() => familyStore.family?.pet ?? null)
+const petName = computed(() => pet.value?.name || '小芽龙')
+const points = computed(() => pet.value?.growth_points ?? 0)
+const petColor = computed<PetColor>(() => (pet.value?.color as PetColor) || 'green')
 const stage = computed(() => getPetStage(points.value))
 const petImage = computed(
   () => `/static/pets/pet_stage${stage.value.stage}_${petColor.value}.svg`
@@ -121,6 +134,31 @@ const stageList = computed(() =>
   })
 )
 
+async function loadPet(force = false) {
+  if (loading.value) {
+    return
+  }
+  loading.value = true
+  loadError.value = ''
+  try {
+    const family = await familyStore.load(force, true)
+    if (!family) {
+      uni.reLaunch({ url: '/pages/onboarding/index' })
+      return
+    }
+    loadedOnce.value = true
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.code === 1002) {
+      uni.reLaunch({ url: '/pages/onboarding/index' })
+      return
+    }
+    loadError.value = '宠物信息加载失败，请稍后重试'
+    console.error('加载宠物信息失败', error)
+  } finally {
+    loading.value = false
+  }
+}
+
 function cheerPet() {
   if (cheering.value) {
     return
@@ -136,12 +174,15 @@ function cheerPet() {
 }
 
 function renamePet() {
+  if (renaming.value) {
+    return
+  }
   uni.showModal({
     title: '给宠物改名',
     editable: true,
     content: petName.value,
     placeholderText: '请输入 1–8 个字',
-    success: (res) => {
+    success: async (res) => {
       if (!res.confirm) {
         return
       }
@@ -155,17 +196,23 @@ function renamePet() {
         showToast('名字最多 8 个字')
         return
       }
-
-      const current = getOnboardingProfile()
-      if (!current) {
+      if (name === petName.value) {
         return
       }
-      const nextProfile = { ...current, petName: name }
-      saveOnboardingProfile(nextProfile)
-      updatePetSnapshot(name, petColor.value)
-      profile.value = nextProfile
-      petName.value = name
-      showToast('已改名')
+
+      renaming.value = true
+      try {
+        const updated = await updatePet({ name })
+        const family = familyStore.family
+        if (family) {
+          familyStore.setFamily({ ...family, pet: updated })
+        }
+        showToast('已改名')
+      } catch (error) {
+        console.error('改名失败', error)
+      } finally {
+        renaming.value = false
+      }
     }
   })
 }
@@ -175,14 +222,7 @@ function goHome() {
 }
 
 onShow(() => {
-  const current = getOnboardingProfile()
-  if (!current) {
-    uni.reLaunch({ url: '/pages/onboarding/index' })
-    return
-  }
-  profile.value = current
-  petName.value = current.petName
-  points.value = getGrowthPoints()
+  loadPet(true)
 })
 
 onBeforeUnmount(() => {
@@ -198,6 +238,26 @@ onBeforeUnmount(() => {
   padding: 24rpx 32rpx 60rpx;
   box-sizing: border-box;
   background-color: #fff9f0;
+}
+
+.pet-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 160rpx 40rpx;
+  text-align: center;
+
+  &__text {
+    font-size: 26rpx;
+    color: #8c8275;
+  }
+
+  &__retry {
+    margin-top: 24rpx;
+    font-size: 26rpx;
+    font-weight: 600;
+    color: #2e9b60;
+  }
 }
 
 .hero {

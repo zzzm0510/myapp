@@ -69,11 +69,12 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { storeToRefs } from 'pinia'
 
+import { deleteAccount, logoutAccount } from '@/api/account'
+import { useFamilyStore } from '@/store/family'
 import { useUserStore } from '@/store/user'
 import { showToast } from '@/utils/common'
-import { clearOnboardingProfile, getOnboardingProfile } from '@/utils/onboarding'
+import { clearOnboardingProfile } from '@/utils/onboarding'
 import { getPetStage } from '@/utils/pet'
-import { clearRecords, getGrowthPoints } from '@/utils/records'
 
 interface MenuItem {
   key: string
@@ -108,21 +109,21 @@ const menuItems: MenuItem[] = [
 ]
 
 const userStore = useUserStore()
+const familyStore = useFamilyStore()
 const { user, isLoggedIn } = storeToRefs(userStore)
-
-const profile = ref(getOnboardingProfile())
-const points = ref(getGrowthPoints())
+const deleting = ref(false)
 
 const displayName = computed(() => user.value?.nickname || '微信用户')
 const avatarUrl = computed(() => user.value?.avatar_url || '')
 const avatarText = computed(() =>
   user.value?.nickname ? user.value.nickname.slice(0, 1) : '我'
 )
-const familyName = computed(() => profile.value?.familyName || '我的家庭')
-const petName = computed(() => profile.value?.petName || '小芽龙')
+const familyName = computed(() => familyStore.family?.name || '我的家庭')
+const petName = computed(() => familyStore.family?.pet?.name || '小芽龙')
 const petImage = computed(() => {
-  const stage = getPetStage(points.value)
-  const color = profile.value?.petColor || 'green'
+  const pet = familyStore.family?.pet
+  const stage = getPetStage(pet?.growth_points ?? 0)
+  const color = pet?.color || 'green'
   return `/static/pets/pet_stage${stage.stage}_${color}.svg`
 })
 
@@ -176,8 +177,8 @@ function handleMenu(key: string) {
 
 function clearLocalAccount() {
   userStore.logout()
+  familyStore.clear()
   clearOnboardingProfile()
-  clearRecords()
   uni.removeStorageSync(INVITE_KEY)
 }
 
@@ -186,9 +187,14 @@ function handleLogout() {
     title: '退出登录',
     content: '退出后本地账号数据将被清除，确定退出吗？',
     confirmColor: '#E5533D',
-    success: (res) => {
+    success: async (res) => {
       if (!res.confirm) {
         return
+      }
+      try {
+        await logoutAccount()
+      } catch (error) {
+        console.error('退出登录失败', error)
       }
       clearLocalAccount()
       showToast('已退出登录')
@@ -200,6 +206,9 @@ function handleLogout() {
 }
 
 function handleDeleteAccount() {
+  if (deleting.value) {
+    return
+  }
   uni.showModal({
     title: '注销账号',
     content: '注销后本地账号数据将被删除，且无法恢复。确定继续吗？',
@@ -213,15 +222,23 @@ function handleDeleteAccount() {
         content: '这是最后一次确认，注销后所有成长记录都会消失。',
         confirmText: '确认注销',
         confirmColor: '#E5533D',
-        success: (second) => {
+        success: async (second) => {
           if (!second.confirm) {
             return
           }
-          clearLocalAccount()
-          showToast('账号已注销')
-          setTimeout(() => {
-            uni.reLaunch({ url: '/pages/login/login' })
-          }, 600)
+          deleting.value = true
+          try {
+            await deleteAccount()
+            clearLocalAccount()
+            showToast('账号已注销')
+            setTimeout(() => {
+              uni.reLaunch({ url: '/pages/login/login' })
+            }, 600)
+          } catch (error) {
+            console.error('注销账号失败', error)
+          } finally {
+            deleting.value = false
+          }
         }
       })
     }
@@ -232,9 +249,22 @@ function goLogin() {
   uni.reLaunch({ url: '/pages/login/login' })
 }
 
+async function refreshAccount() {
+  if (!isLoggedIn.value) {
+    return
+  }
+  try {
+    if (!user.value) {
+      await userStore.fetchMe()
+    }
+    await familyStore.load(true, true)
+  } catch (error) {
+    console.error('加载账号信息失败', error)
+  }
+}
+
 onShow(() => {
-  profile.value = getOnboardingProfile()
-  points.value = getGrowthPoints()
+  refreshAccount()
 })
 </script>
 

@@ -143,3 +143,19 @@ export interface UndoCheckinResult {
   all_done: boolean
   bonus_revoked: number
 }
+
+export interface ArchiveSummary {
+  month: string
+  pet_name: string
+  pet_color: PetColor
+  stage: number
+  stage_name: string
+  checkins: number
+  active_days: number
+  longest_streak: number
+}
+
+export interface ArchiveDetail extends ArchiveSummary {
+  days: string[]
+  badges: number[]
+}

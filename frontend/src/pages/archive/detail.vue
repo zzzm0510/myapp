@@ -1,6 +1,9 @@
 <template>
   <view class="detail">
-    <view v-if="hasData" class="detail__content">
+    <view v-if="loading" class="loading">
+      <text class="loading__text">正在加载成长册…</text>
+    </view>
+    <view v-else-if="hasData" class="detail__content">
       <view class="hero">
         <view class="hero__head">
           <text class="hero__month">{{ monthLabel }}</text>
@@ -99,11 +102,10 @@
 import { computed, getCurrentInstance, ref } from 'vue'
 import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 
-import type { PetColor } from '@/types/api'
+import { getArchiveDetail } from '@/api/archive'
+import type { ArchiveDetail, PetColor } from '@/types/api'
 import { formatDate, showToast } from '@/utils/common'
-import { getOnboardingProfile } from '@/utils/onboarding'
-import { getPetStage } from '@/utils/pet'
-import { getActiveDays, getMonthStats, type MonthStats } from '@/utils/records'
+import { ApiRequestError } from '@/utils/request'
 
 interface CalendarCell {
   day: number
@@ -114,31 +116,37 @@ const WEEK_DAYS = ['一', '二', '三', '四', '五', '六', '日']
 const BADGE_STEPS = [3, 7, 14, 30]
 
 const instance = getCurrentInstance()
-const profile = getOnboardingProfile()
 const month = ref(formatDate(new Date(), 'YYYY-MM'))
-const stats = ref<MonthStats>(getMonthStats())
+const detail = ref<ArchiveDetail | null>(null)
+const loading = ref(false)
 const saving = ref(false)
 
 const currentMonth = formatDate(new Date(), 'YYYY-MM')
 const isCurrentMonth = computed(() => month.value === currentMonth)
+const hasData = computed(() => Boolean(detail.value))
 const monthLabel = computed(() => {
   const [year, value] = month.value.split('-')
   return `${year}年${Number(value)}月`
 })
-const currentStage = computed(() => getPetStage(stats.value.growthPoints))
-const activeDays = computed(() => getActiveDays(stats.value))
-const petName = computed(() => stats.value.petName || profile?.petName || '小芽龙')
+const currentStage = computed(() => ({ name: detail.value?.stage_name ?? '幼崽' }))
+const activeDays = computed(() => detail.value?.active_days ?? 0)
+const stats = computed(() => ({
+  checkins: detail.value?.checkins ?? 0,
+  longestStreak: detail.value?.longest_streak ?? 0
+}))
+const petName = computed(() => detail.value?.pet_name || '小芽龙')
 const petColor = computed<PetColor>(
-  () => stats.value.petColor || profile?.petColor || 'green'
+  () => (detail.value?.pet_color as PetColor) || 'green'
 )
 const petImage = computed(
-  () => `/static/pets/pet_stage${currentStage.value.stage}_${petColor.value}.svg`
+  () => `/static/pets/pet_stage${detail.value?.stage ?? 1}_${petColor.value}.svg`
 )
-const hasData = computed(
-  () => stats.value.checkins > 0 || Object.keys(stats.value.days).length > 0
-)
+const checkedDates = computed(() => new Set(detail.value?.days ?? []))
 const badges = computed(() =>
-  BADGE_STEPS.map((days) => ({ days, lit: stats.value.longestStreak >= days }))
+  BADGE_STEPS.map((days) => ({
+    days,
+    lit: detail.value?.badges.includes(days) ?? false
+  }))
 )
 
 const calendarCells = computed<CalendarCell[]>(() => {
@@ -154,7 +162,7 @@ const calendarCells = computed<CalendarCell[]>(() => {
   }
   for (let day = 1; day <= total; day += 1) {
     const key = `${month.value}-${String(day).padStart(2, '0')}`
-    cells.push({ day, checked: (stats.value.days[key] || 0) > 0 })
+    cells.push({ day, checked: checkedDates.value.has(key) })
   }
   while (cells.length < 42) {
     cells.push({ day: 0, checked: false })
@@ -171,7 +179,7 @@ function backToArchive() {
 }
 
 function saveCard() {
-  if (saving.value) {
+  if (saving.value || !detail.value) {
     return
   }
   saving.value = true
@@ -285,12 +293,32 @@ function saveCard() {
   })
 }
 
+async function loadDetail(target: string) {
+  loading.value = true
+  try {
+    detail.value = await getArchiveDetail(target)
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.code === 1002) {
+      uni.reLaunch({ url: '/pages/onboarding/index' })
+      return
+    }
+    if (error instanceof ApiRequestError && error.code === 2007) {
+      detail.value = null
+      return
+    }
+    detail.value = null
+    console.error('加载成长册详情失败', error)
+  } finally {
+    loading.value = false
+  }
+}
+
 onLoad((options) => {
   const value = options?.month
   if (typeof value === 'string' && /^\d{4}-\d{2}$/.test(value)) {
     month.value = value
   }
-  stats.value = getMonthStats(month.value)
+  loadDetail(month.value)
 })
 
 onShareAppMessage(() => ({
@@ -305,6 +333,18 @@ onShareAppMessage(() => ({
   padding: 24rpx 32rpx 60rpx;
   box-sizing: border-box;
   background-color: #fff9f0;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 40rpx;
+
+  &__text {
+    font-size: 26rpx;
+    color: #8c8275;
+  }
 }
 
 .hero {
