@@ -13,8 +13,8 @@ const envMap: Record<AppEnv, EnvConfig> = {
     timeout: 10000
   },
   production: {
-    // 上线前替换为已备案的 HTTPS 域名
-    baseURL: 'https://api.example.com',
+    // 构建时由 frontend/.env.production 中的 VITE_API_BASE_URL 注入
+    baseURL: import.meta.env.VITE_API_BASE_URL || 'https://api.yourdomain.com',
     timeout: 10000
   }
 }

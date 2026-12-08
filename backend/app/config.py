@@ -15,7 +15,8 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "myapp-api"
-    debug: bool = True
+    # 生产环境必须保持 False；本地开发在 .env 中显式设置 DEBUG=true
+    debug: bool = False
     host: str = "127.0.0.1"
     port: int = 8008
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"

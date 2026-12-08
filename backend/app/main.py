@@ -19,22 +19,29 @@ from app.api.settings import router as settings_router
 from app.config import settings
 from app.errors import ApiError
 
-app = FastAPI(title=settings.app_name, debug=settings.debug, docs_url=None)
+app = FastAPI(
+    title=settings.app_name,
+    debug=settings.debug,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if settings.debug else None,
+)
 
-STATIC_DIR = Path(__file__).resolve().parent / "static"
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+# 仅开发环境暴露接口文档，生产环境不对外提供 /docs 与 openapi schema
+if settings.debug:
+    STATIC_DIR = Path(__file__).resolve().parent / "static"
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-
-@app.get("/docs", include_in_schema=False)
-def custom_docs() -> HTMLResponse:
-    # 使用本地静态资源，避免 CDN 无法访问导致 SwaggerUIBundle is not defined
-    return get_swagger_ui_html(
-        openapi_url=app.openapi_url,
-        title=f"{app.title} - Swagger UI",
-        swagger_js_url="/static/swagger-ui/swagger-ui-bundle.js",
-        swagger_css_url="/static/swagger-ui/swagger-ui.css",
-        swagger_favicon_url="/static/swagger-ui/favicon-32x32.png",
-    )
+    @app.get("/docs", include_in_schema=False)
+    def custom_docs() -> HTMLResponse:
+        # 使用本地静态资源，避免 CDN 无法访问导致 SwaggerUIBundle is not defined
+        return get_swagger_ui_html(
+            openapi_url=app.openapi_url,
+            title=f"{app.title} - Swagger UI",
+            swagger_js_url="/static/swagger-ui/swagger-ui-bundle.js",
+            swagger_css_url="/static/swagger-ui/swagger-ui.css",
+            swagger_favicon_url="/static/swagger-ui/favicon-32x32.png",
+        )
 
 app.add_middleware(
     CORSMiddleware,
