@@ -14,7 +14,7 @@ const envMap: Record<AppEnv, EnvConfig> = {
   },
   production: {
     // 构建时由 frontend/.env.production 中的 VITE_API_BASE_URL 注入
-    baseURL: import.meta.env.VITE_API_BASE_URL || 'https://api.yourdomain.com',
+    baseURL: import.meta.env.VITE_API_BASE_URL || 'https://api.zhuyunchuan.com',
     timeout: 10000
   }
 }
